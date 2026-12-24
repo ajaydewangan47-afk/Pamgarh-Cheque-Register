@@ -35,6 +35,7 @@
     <span id="welcomeToastText" class="font-bold text-base md:text-lg tracking-wide"></span>
   </div>
 
+  <!-- लॉगिन स्क्रीन -->
   <div id="loginScreen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="h-2 bg-gradient-to-r from-orange-500 via-white to-emerald-600"></div>
@@ -50,25 +51,38 @@
           <span class="mt-2 inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">डिजिटल चेक पंजी पोर्टल</span>
         </div>
 
-        <form onsubmit="event.preventDefault(); checkLogin();" autocomplete="off" class="space-y-4">
+        <div class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">यूज़र आईडी (User ID)</label>
-            <input type="text" id="loginUserId" name="np_uid_field" autocomplete="off" placeholder="यूज़र आईडी दर्ज करें" required
+            <input type="text" id="loginUserId" autocomplete="off" placeholder="यूज़र आईडी दर्ज करें"
               class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
-              onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('loginPassword').focus();}" />
+              onkeydown="if(event.key==='Enter'){document.getElementById('loginPassword').focus();}" />
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">पासवर्ड (Password)</label>
-            <input type="password" id="loginPassword" name="np_pwd_field" autocomplete="new-password" placeholder="पासवर्ड दर्ज करें" required
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium" />
+            <div class="relative">
+              <input type="password" id="loginPassword" autocomplete="new-password" placeholder="पासवर्ड दर्ज करें"
+                class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
+                onkeydown="if(event.key==='Enter'){doLogin();}" />
+              <button type="button" onclick="togglePasswordVisibility()" title="पासवर्ड देखें / छिपाएं"
+                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-blue-700 focus:outline-none">
+                <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <button type="submit"
-            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-700/20 text-base">
+          <button type="button" onclick="doLogin()"
+            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-700/20 text-base cursor-pointer">
             पोर्टल में प्रवेश करें →
           </button>
-        </form>
+        </div>
 
         <p id="loginError" class="text-red-600 text-sm font-semibold mt-4 text-center hidden bg-red-50 py-2 rounded-lg border border-red-200">
           गलत यूज़र आईडी या पासवर्ड! पुनः प्रयास करें।
@@ -77,6 +91,7 @@
     </div>
   </div>
 
+  <!-- मुख्य एप्लीकेशन -->
   <div id="appContainer" class="max-w-[1680px] w-[97%] mx-auto py-4 hidden print-container">
 
     <div class="print-header-only">
@@ -105,7 +120,7 @@
         <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
           लोकल ऑटो-सेव चालू
         </span>
-        <button onclick="logout()" class="text-xs md:text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl font-bold transition">
+        <button type="button" onclick="doLogout()" class="text-xs md:text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl font-bold transition">
           लॉगआउट
         </button>
       </div>
@@ -147,28 +162,28 @@
 
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="switchTab('register')" id="tabBtnRegister" class="px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition">
+        <button type="button" onclick="switchTab('register')" id="tabBtnRegister" class="px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition">
           चेक पंजी (Register)
         </button>
-        <button onclick="switchTab('payeeMaster')" id="tabBtnPayeeMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <button type="button" onclick="switchTab('payeeMaster')" id="tabBtnPayeeMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           भुगतान मास्टर (Payee)
         </button>
-        <button onclick="switchTab('headMaster')" id="tabBtnHeadMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <button type="button" onclick="switchTab('headMaster')" id="tabBtnHeadMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           मद मास्टर (Head)
         </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openEntryModal()" class="bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md flex items-center gap-1.5 transition">
+        <button type="button" onclick="openEntryModal()" class="bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md flex items-center gap-1.5 transition">
           <span class="text-lg leading-none">+</span> नई चेक एंट्री जोड़ें
         </button>
-        <button onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+        <button type="button" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
           Excel / CSV
         </button>
-        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+        <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
           प्रिंट / PDF
         </button>
-        <button onclick="downloadBackup()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+        <button type="button" onclick="downloadBackup()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
           JSON बैकअप
         </button>
         <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer transition">
@@ -208,7 +223,7 @@
             <input type="text" id="filterSearch" oninput="renderTable()" placeholder="चेक नं., नाम, व्हाउचर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <button onclick="clearFilters()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-xl text-sm transition">
+            <button type="button" onclick="clearFilters()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-xl text-sm transition">
               फ़िल्टर रीसेट
             </button>
           </div>
@@ -265,7 +280,7 @@
         <h3 class="text-lg font-extrabold text-slate-800 mb-4">भुगतान प्राप्तकर्ता (Payee) मास्टर डेटा</h3>
         <div class="flex gap-2 mb-4">
           <input type="text" id="newPayeeInput" placeholder="नया फर्म / व्यक्ति / एजेंसी का नाम लिखें" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium" />
-          <button onclick="addMasterItem('payees', 'newPayeeInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
+          <button type="button" onclick="addMasterItem('payees', 'newPayeeInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
         </div>
         <ul id="payeeList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></ul>
       </div>
@@ -276,7 +291,7 @@
         <h3 class="text-lg font-extrabold text-slate-800 mb-4">मद का नाम (Head of Account) मास्टर डेटा</h3>
         <div class="flex gap-2 mb-4">
           <input type="text" id="newHeadInput" placeholder="नया मद का नाम लिखें (जैसे: चुंगी क्षतिपूर्ति, अधोसंरचना, 15वां वित्त)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium" />
-          <button onclick="addMasterItem('heads', 'newHeadInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
+          <button type="button" onclick="addMasterItem('heads', 'newHeadInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
         </div>
         <ul id="headList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></ul>
       </div>
@@ -284,11 +299,11 @@
 
   </div>
 
-  <div id="entryModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-50 p-4 no-print">
+  <div id="entryModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-blue-800 to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
         <h3 id="formTitle" class="text-lg font-extrabold">नई चेक एंट्री दर्ज करें</h3>
-        <button onclick="closeEntryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold text-lg">✕</button>
+        <button type="button" onclick="closeEntryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold text-lg">✕</button>
       </div>
 
       <form id="chequeForm" onsubmit="saveEntry(event)" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -365,19 +380,8 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
+  <!-- मुख्य लॉगिन और UI स्क्रिप्ट -->
+  <script>
     const OFFICE_USERS = {
       "admin": {
         pass: "pamgarh@123",
@@ -396,19 +400,28 @@
       }
     };
 
-    const useFirebase = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
-    let db = null;
-    if (useFirebase) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
+    window.allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
+    window.payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "[]");
+    window.headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "[]");
+    window.currentUser = null;
+    window.fbHooks = null;
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById("loginPassword");
+      const eyeOpen = document.getElementById("eyeOpenIcon");
+      const eyeClosed = document.getElementById("eyeClosedIcon");
+      if (pwdInput.type === "password") {
+        pwdInput.type = "text";
+        eyeOpen.classList.add("hidden");
+        eyeClosed.classList.remove("hidden");
+      } else {
+        pwdInput.type = "password";
+        eyeOpen.classList.remove("hidden");
+        eyeClosed.classList.add("hidden");
+      }
     }
 
-    let allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
-    let payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "[]");
-    let headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "[]");
-    let currentUser = null;
-
-    function triggerWelcomeMessage(msg, isFreshLogin = false) {
+    function triggerWelcomeMessage(msg, isFreshLogin) {
       document.getElementById("welcomeHeaderBanner").textContent = msg;
       if (isFreshLogin) {
         const toast = document.getElementById("welcomeToast");
@@ -418,84 +431,45 @@
       }
     }
 
-    window.checkLogin = function() {
+    function doLogin() {
       const userId = document.getElementById("loginUserId").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value;
+      const pass = document.getElementById("loginPassword").value.trim();
 
       if (OFFICE_USERS[userId] && OFFICE_USERS[userId].pass === pass) {
-        currentUser = {
+        window.currentUser = {
           id: userId,
           name: OFFICE_USERS[userId].name,
           welcomeMsg: OFFICE_USERS[userId].welcomeMsg
         };
-        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(currentUser));
+        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(window.currentUser));
         showApp(true);
       } else {
         document.getElementById("loginError").classList.remove("hidden");
       }
-    };
-
-    function showApp(isFreshLogin = false) {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appContainer").classList.remove("hidden");
-      triggerWelcomeMessage(currentUser.welcomeMsg, isFreshLogin);
-      initDataSync();
     }
 
-    window.logout = function() {
+    function showApp(isFreshLogin) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      triggerWelcomeMessage(window.currentUser.welcomeMsg, isFreshLogin);
+      updateDropdowns();
+      renderMasterList("payeeList", window.payeeMaster, "master_payees");
+      renderMasterList("headList", window.headMaster, "master_heads");
+      renderTable();
+      if (window.fbHooks && window.fbHooks.startSync) {
+        window.fbHooks.startSync();
+      }
+    }
+
+    function doLogout() {
       sessionStorage.removeItem("np_pamgarh_user");
       location.reload();
-    };
-
-    const savedUser = sessionStorage.getItem("np_pamgarh_user");
-    if (savedUser) {
-      currentUser = JSON.parse(savedUser);
-      showApp(false);
     }
 
     function saveLocal() {
-      localStorage.setItem("np_pamgarh_entries", JSON.stringify(allEntries));
-      localStorage.setItem("np_pamgarh_payees", JSON.stringify(payeeMaster));
-      localStorage.setItem("np_pamgarh_heads", JSON.stringify(headMaster));
-    }
-
-    function initDataSync() {
-      const statusEl = document.getElementById("syncStatus");
-
-      if (!useFirebase) {
-        statusEl.textContent = "लोकल ऑटो-सेव चालू (ऑफ़लाइन मोड)";
-        updateDropdowns();
-        renderMasterList("payeeList", payeeMaster, "master_payees");
-        renderMasterList("headList", headMaster, "master_heads");
-        renderTable();
-        return;
-      }
-
-      const q = query(collection(db, "cheque_entries"), orderBy("date", "desc"));
-      onSnapshot(q, (snapshot) => {
-        allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        saveLocal();
-        statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
-        statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold";
-        renderTable();
-      }, () => {
-        statusEl.textContent = "सिंक त्रुटि - Config जांचें";
-        statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 font-bold";
-      });
-
-      onSnapshot(collection(db, "master_payees"), (snapshot) => {
-        payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-        saveLocal();
-        updateDropdowns();
-        renderMasterList("payeeList", payeeMaster, "master_payees");
-      });
-
-      onSnapshot(collection(db, "master_heads"), (snapshot) => {
-        headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-        saveLocal();
-        updateDropdowns();
-        renderMasterList("headList", headMaster, "master_heads");
-      });
+      localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
+      localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
+      localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
     }
 
     function updateDropdowns() {
@@ -507,27 +481,27 @@
       const curFilterHead = filterHeadSel.value;
 
       headSel.innerHTML = '<option value="">-- मद चुनें --</option>' +
-        headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
       paidSel.innerHTML = '<option value="">-- नाम चुनें --</option>' +
-        payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+        window.payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
       filterHeadSel.innerHTML = '<option value="All">सभी मद (All Heads)</option>' +
-        headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
 
       headSel.value = curHead;
       paidSel.value = curPaid;
       filterHeadSel.value = curFilterHead || "All";
     }
 
-    window.addMasterItem = async function(type, inputId) {
+    async function addMasterItem(type, inputId) {
       const input = document.getElementById(inputId);
       const val = input.value.trim();
       if (!val) return;
       const colName = type === 'payees' ? 'master_payees' : 'master_heads';
 
-      if (useFirebase) {
-        await addDoc(collection(db, colName), { name: val });
+      if (window.fbHooks && window.fbHooks.isConnected) {
+        await window.fbHooks.addMaster(colName, val);
       } else {
-        const list = type === 'payees' ? payeeMaster : headMaster;
+        const list = type === 'payees' ? window.payeeMaster : window.headMaster;
         list.push({ id: Date.now().toString(), name: val });
         list.sort((a,b) => a.name.localeCompare(b.name));
         saveLocal();
@@ -535,20 +509,20 @@
         renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
       }
       input.value = "";
-    };
+    }
 
-    window.deleteMasterItem = async function(colName, id) {
+    async function deleteMasterItem(colName, id) {
       if (!confirm("क्या आप वाकई इसे मास्टर लिस्ट से हटाना चाहते हैं?")) return;
-      if (useFirebase) {
-        await deleteDoc(doc(db, colName, id));
+      if (window.fbHooks && window.fbHooks.isConnected) {
+        await window.fbHooks.deleteDocById(colName, id);
       } else {
-        if (colName === 'master_payees') payeeMaster = payeeMaster.filter(i => i.id !== id);
-        else headMaster = headMaster.filter(i => i.id !== id);
+        if (colName === 'master_payees') window.payeeMaster = window.payeeMaster.filter(i => i.id !== id);
+        else window.headMaster = window.headMaster.filter(i => i.id !== id);
         saveLocal();
         updateDropdowns();
-        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? payeeMaster : headMaster, colName);
+        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? window.payeeMaster : window.headMaster, colName);
       }
-    };
+    }
 
     function renderMasterList(ulId, items, colName) {
       const ul = document.getElementById(ulId);
@@ -559,31 +533,31 @@
       ul.innerHTML = items.map(item => `
         <li class="flex justify-between items-center p-3.5 text-sm hover:bg-slate-50 font-medium">
           <span>${item.name}</span>
-          <button onclick="deleteMasterItem('${colName}', '${item.id}')" class="text-rose-600 hover:underline text-xs font-bold">हटाएं</button>
+          <button type="button" onclick="deleteMasterItem('${colName}', '${item.id}')" class="text-rose-600 hover:underline text-xs font-bold">हटाएं</button>
         </li>
       `).join("");
     }
 
-    window.openEntryModal = function() {
+    function openEntryModal() {
       resetForm();
       const modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-    };
+    }
 
-    window.closeEntryModal = function() {
+    function closeEntryModal() {
       const modal = document.getElementById("entryModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       resetForm();
-    };
+    }
 
-    window.saveEntry = async function(e) {
+    async function saveEntry(e) {
       e.preventDefault();
       const editId = document.getElementById("editDocId").value;
       const chequeNo = document.getElementById("chequeNo").value.trim();
 
-      const duplicate = allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
+      const duplicate = window.allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
       if (duplicate) {
         const proceed = confirm(`चेतावनी: चेक क्रमांक "${chequeNo}" पहले से दर्ज है (दिनांक: ${duplicate.date}, राशि: ₹${duplicate.voucherAmount})। क्या आप फिर भी इसे सेव करना चाहते हैं?`);
         if (!proceed) return;
@@ -599,28 +573,27 @@
         chequeNo: chequeNo,
         status: document.getElementById("chequeStatus").value,
         remark: document.getElementById("remark").value.trim(),
-        enteredBy: currentUser ? currentUser.name : "unknown",
+        enteredBy: window.currentUser ? window.currentUser.name : "unknown",
         updatedAt: new Date().toISOString()
       };
 
-      if (useFirebase) {
-        if (editId) await updateDoc(doc(db, "cheque_entries", editId), data);
-        else await addDoc(collection(db, "cheque_entries"), data);
+      if (window.fbHooks && window.fbHooks.isConnected) {
+        await window.fbHooks.saveEntry(editId, data);
       } else {
         if (editId) {
-          const idx = allEntries.findIndex(item => item.id === editId);
-          if (idx > -1) allEntries[idx] = { id: editId, ...data };
+          const idx = window.allEntries.findIndex(item => item.id === editId);
+          if (idx > -1) window.allEntries[idx] = { id: editId, ...data };
         } else {
-          allEntries.unshift({ id: Date.now().toString(), ...data });
+          window.allEntries.unshift({ id: Date.now().toString(), ...data });
         }
         saveLocal();
         renderTable();
       }
       closeEntryModal();
-    };
+    }
 
-    window.editEntry = function(id) {
-      const item = allEntries.find(e => e.id === id);
+    function editEntry(id) {
+      const item = window.allEntries.find(e => e.id === id);
       if (!item) return;
       document.getElementById("editDocId").value = item.id;
       document.getElementById("entryDate").value = item.date;
@@ -640,38 +613,38 @@
       const modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-    };
+    }
 
-    window.deleteCurrentEntry = async function() {
+    async function deleteCurrentEntry() {
       const id = document.getElementById("editDocId").value;
       if (!id) return;
       if (!confirm("क्या आप वाकई इस चेक एंट्री को स्थायी रूप से डिलीट करना चाहते हैं?")) return;
-      if (useFirebase) {
-        await deleteDoc(doc(db, "cheque_entries", id));
+      if (window.fbHooks && window.fbHooks.isConnected) {
+        await window.fbHooks.deleteDocById("cheque_entries", id);
       } else {
-        allEntries = allEntries.filter(item => item.id !== id);
+        window.allEntries = window.allEntries.filter(item => item.id !== id);
         saveLocal();
         renderTable();
       }
       closeEntryModal();
-    };
+    }
 
-    window.resetForm = function() {
+    function resetForm() {
       document.getElementById("chequeForm").reset();
       document.getElementById("editDocId").value = "";
       document.getElementById("formTitle").textContent = "नई चेक एंट्री दर्ज करें";
       document.getElementById("submitBtn").textContent = "✓ एंट्री सेव करें";
       document.getElementById("modalDeleteBtn").classList.add("hidden");
-    };
+    }
 
-    window.renderTable = function() {
+    function renderTable() {
       const fromDate = document.getElementById("filterFromDate").value;
       const toDate = document.getElementById("filterToDate").value;
       const headFilter = document.getElementById("filterHead").value;
       const statusFilter = document.getElementById("filterStatus").value;
       const search = document.getElementById("filterSearch").value.toLowerCase();
 
-      const filtered = allEntries.filter(item => {
+      const filtered = window.allEntries.filter(item => {
         if (fromDate && item.date < fromDate) return false;
         if (toDate && item.date > toDate) return false;
         if (headFilter !== "All" && item.headName !== headFilter) return false;
@@ -684,14 +657,14 @@
       });
 
       let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
-      allEntries.forEach(item => {
+      window.allEntries.forEach(item => {
         const amt = Number(item.voucherAmount) || 0;
         totalAmt += amt;
         if (item.status === "Cleared") clearedAmt += amt;
         else { pendingAmt += amt; pendingCount++; }
       });
 
-      document.getElementById("statTotalCount").textContent = allEntries.length;
+      document.getElementById("statTotalCount").textContent = window.allEntries.length;
       document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
@@ -733,18 +706,18 @@
       }).join("");
 
       document.getElementById("tableTotalAmount").textContent = filteredTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    };
+    }
 
-    window.clearFilters = function() {
+    function clearFilters() {
       document.getElementById("filterFromDate").value = "";
       document.getElementById("filterToDate").value = "";
       document.getElementById("filterHead").value = "All";
       document.getElementById("filterStatus").value = "All";
       document.getElementById("filterSearch").value = "";
       renderTable();
-    };
+    }
 
-    window.switchTab = function(tab) {
+    function switchTab(tab) {
       document.getElementById("tabRegister").classList.toggle("hidden", tab !== 'register');
       document.getElementById("tabPayeeMaster").classList.toggle("hidden", tab !== 'payeeMaster');
       document.getElementById("tabHeadMaster").classList.toggle("hidden", tab !== 'headMaster');
@@ -755,12 +728,12 @@
       document.getElementById("tabBtnRegister").className = tab === 'register' ? activeClass : inactiveClass;
       document.getElementById("tabBtnPayeeMaster").className = tab === 'payeeMaster' ? activeClass : inactiveClass;
       document.getElementById("tabBtnHeadMaster").className = tab === 'headMaster' ? activeClass : inactiveClass;
-    };
+    }
 
-    window.exportCSV = function() {
+    function exportCSV() {
       let csv = "﻿दिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर
 ";
-      allEntries.forEach(r => {
+      window.allEntries.forEach(r => {
         csv += `"${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"
 `;
       });
@@ -769,18 +742,18 @@
       link.href = URL.createObjectURL(blob);
       link.download = `Cheque_Panji_Pamgarh_${new Date().toISOString().slice(0,10)}.csv`;
       link.click();
-    };
+    }
 
-    window.downloadBackup = function() {
-      const backupData = { exportedAt: new Date().toISOString(), entries: allEntries, payees: payeeMaster, heads: headMaster };
+    function downloadBackup() {
+      const backupData = { exportedAt: new Date().toISOString(), entries: window.allEntries, payees: window.payeeMaster, heads: window.headMaster };
       const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = `Backup_Cheque_Panji_${new Date().toISOString().slice(0,10)}.json`;
       link.click();
-    };
+    }
 
-    window.restoreBackup = function(event) {
+    function restoreBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -788,15 +761,15 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!confirm(`इस बैकअप फ़ाइल से ${data.entries?.length || 0} रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?`)) return;
-          if (useFirebase) {
+          if (window.fbHooks && window.fbHooks.isConnected) {
             for (const item of (data.entries || [])) {
               const { id, ...rest } = item;
-              await addDoc(collection(db, "cheque_entries"), rest);
+              await window.fbHooks.saveEntry("", rest);
             }
           } else {
-            allEntries = data.entries || [];
-            payeeMaster = data.payees || [];
-            headMaster = data.heads || [];
+            window.allEntries = data.entries || [];
+            window.payeeMaster = data.payees || [];
+            window.headMaster = data.heads || [];
             saveLocal();
             updateDropdowns();
             renderTable();
@@ -807,7 +780,82 @@
         }
       };
       reader.readAsText(file);
+    }
+
+    const savedUser = sessionStorage.getItem("np_pamgarh_user");
+    if (savedUser) {
+      window.currentUser = JSON.parse(savedUser);
+      showApp(false);
+    }
+  </script>
+
+  <!-- Firebase Live Sync मॉड्यूल -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
+
+    const useFirebase = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let db = null;
+    if (useFirebase) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    }
+
+    window.fbHooks = {
+      isConnected: useFirebase,
+      startSync: function() {
+        if (!useFirebase) return;
+        const statusEl = document.getElementById("syncStatus");
+        const q = query(collection(db, "cheque_entries"), orderBy("date", "desc"));
+        onSnapshot(q, (snapshot) => {
+          window.allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
+          statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
+          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold";
+          renderTable();
+        }, () => {
+          statusEl.textContent = "सिंक त्रुटि - Config जांचें";
+          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 font-bold";
+        });
+
+        onSnapshot(collection(db, "master_payees"), (snapshot) => {
+          window.payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+          localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
+          updateDropdowns();
+          renderMasterList("payeeList", window.payeeMaster, "master_payees");
+        });
+
+        onSnapshot(collection(db, "master_heads"), (snapshot) => {
+          window.headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+          localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
+          updateDropdowns();
+          renderMasterList("headList", window.headMaster, "master_heads");
+        });
+      },
+      saveEntry: async function(editId, data) {
+        if (editId) await updateDoc(doc(db, "cheque_entries", editId), data);
+        else await addDoc(collection(db, "cheque_entries"), data);
+      },
+      addMaster: async function(colName, val) {
+        await addDoc(collection(db, colName), { name: val });
+      },
+      deleteDocById: async function(colName, id) {
+        await deleteDoc(doc(db, colName, id));
+      }
+    };
+
+    if (window.currentUser && useFirebase) {
+      window.fbHooks.startSync();
+    }
   </script>
 </body>
 </html>
