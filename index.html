@@ -295,6 +295,7 @@
 
   </div>
 
+  <!-- मोडल: नई चेक एंट्री / एडिट फॉर्म -->
   <div id="entryModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-blue-800 to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
@@ -316,14 +317,20 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">मद का नाम *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-600">मद का नाम *</label>
+            <button type="button" onclick="quickAddMaster('heads')" class="text-[11px] font-bold text-blue-700 hover:underline">+ नया मद जोड़ें</button>
+          </div>
           <select id="headName" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600">
             <option value="">-- मद चुनें --</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">भुगतान जिसे दिया गया *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-600">भुगतान जिसे दिया गया *</label>
+            <button type="button" onclick="quickAddMaster('payees')" class="text-[11px] font-bold text-blue-700 hover:underline">+ नया नाम जोड़ें</button>
+          </div>
           <select id="paidTo" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600">
             <option value="">-- नाम चुनें --</option>
           </select>
@@ -396,9 +403,25 @@
       }
     };
 
+    var DEFAULT_HEADS = [
+      { id: "h1", name: "चुंगी क्षतिपूर्ति" },
+      { id: "h2", name: "15वां वित्त आयोग" },
+      { id: "h3", name: "अधोसंरचना विकास निधि" },
+      { id: "h4", name: "स्वच्छ भारत मिशन" },
+      { id: "h5", name: "सामान्य निधि (General Fund)" }
+    ];
+
+    var DEFAULT_PAYEES = [
+      { id: "p1", name: "स्वयं / वेतन भुगतान" },
+      { id: "p2", name: "विद्युत विभाग (CSPDCL)" }
+    ];
+
     window.allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
-    window.payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "[]");
-    window.headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "[]");
+    var storedPayees = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "null");
+    var storedHeads = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null");
+
+    window.payeeMaster = (storedPayees && storedPayees.length > 0) ? storedPayees : DEFAULT_PAYEES;
+    window.headMaster = (storedHeads && storedHeads.length > 0) ? storedHeads : DEFAULT_HEADS;
     window.currentUser = null;
     window.fbHooks = null;
 
@@ -465,6 +488,7 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appContainer").classList.remove("hidden");
       triggerWelcomeMessage(window.currentUser.welcomeMsg, isFreshLogin);
+      saveLocal();
       updateDropdowns();
       renderMasterList("payeeList", window.payeeMaster, "master_payees");
       renderMasterList("headList", window.headMaster, "master_heads");
@@ -505,6 +529,32 @@
       headSel.value = curHead;
       paidSel.value = curPaid;
       filterHeadSel.value = curFilterHead || "All";
+    }
+
+    async function quickAddMaster(type) {
+      var label = type === 'heads' ? "नया मद का नाम लिखें:" : "नया भुगतान प्राप्तकर्ता (Payee) का नाम लिखें:";
+      var val = prompt(label);
+      if (!val || !val.trim()) return;
+      val = val.trim();
+      var colName = type === 'payees' ? 'master_payees' : 'master_heads';
+
+      if (window.fbHooks && window.fbHooks.isConnected) {
+        await window.fbHooks.addMaster(colName, val);
+      } else {
+        var list = type === 'payees' ? window.payeeMaster : window.headMaster;
+        if (!list.some(function(i) { return i.name === val; })) {
+          list.push({ id: Date.now().toString(), name: val });
+          list.sort(function(a, b) { return a.name.localeCompare(b.name); });
+        }
+        saveLocal();
+        updateDropdowns();
+        renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
+      }
+      if (type === 'heads') {
+        document.getElementById("headName").value = val;
+      } else {
+        document.getElementById("paidTo").value = val;
+      }
     }
 
     async function addMasterItem(type, inputId) {
@@ -555,6 +605,7 @@
 
     function openEntryModal() {
       resetForm();
+      updateDropdowns();
       var modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -610,6 +661,7 @@
     function editEntry(id) {
       var item = window.allEntries.find(function(e) { return e.id === id; });
       if (!item) return;
+      updateDropdowns();
       document.getElementById("editDocId").value = item.id;
       document.getElementById("entryDate").value = item.date;
       document.getElementById("voucherNo").value = item.voucherNo;
@@ -838,17 +890,21 @@
         });
 
         onSnapshot(collection(db, "master_payees"), (snapshot) => {
-          window.payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-          localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
-          updateDropdowns();
-          renderMasterList("payeeList", window.payeeMaster, "master_payees");
+          if (snapshot.docs.length > 0) {
+            window.payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+            localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
+            updateDropdowns();
+            renderMasterList("payeeList", window.payeeMaster, "master_payees");
+          }
         });
 
         onSnapshot(collection(db, "master_heads"), (snapshot) => {
-          window.headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-          localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
-          updateDropdowns();
-          renderMasterList("headList", window.headMaster, "master_heads");
+          if (snapshot.docs.length > 0) {
+            window.headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+            localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
+            updateDropdowns();
+            renderMasterList("headList", window.headMaster, "master_heads");
+          }
         });
       },
       saveEntry: async function(editId, data) {
