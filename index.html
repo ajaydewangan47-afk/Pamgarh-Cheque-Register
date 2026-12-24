@@ -73,17 +73,18 @@
     .login-group { text-align: left; margin-bottom: 16px; }
     .login-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
     .login-input-wrap { position: relative; }
-    .login-input-wrap span {
+    .login-input-wrap span.icon-left {
       position: absolute;
       left: 13px;
       top: 50%;
       transform: translateY(-50%);
       color: #64748b;
       font-size: 15px;
+      pointer-events: none;
     }
     .login-input-wrap input {
       width: 100%;
-      padding: 12px 14px 12px 40px;
+      padding: 12px 42px 12px 40px;
       border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       font-size: 14px;
@@ -91,6 +92,17 @@
       transition: 0.2s;
     }
     .login-input-wrap input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      color: #64748b;
+    }
     .btn-login {
       width: 100%;
       padding: 13px;
@@ -106,7 +118,7 @@
       font-family: inherit;
     }
     .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3); }
-    .login-error { color: var(--danger); font-size: 13px; margin-top: 12px; display: none; font-weight: 600; }
+    .login-error { color: var(--danger); font-size: 13px; margin-top: 12px; display: none; font-weight: 600; background: #fef2f2; padding: 8px; border-radius: 8px; border: 1px solid #fecaca; }
 
     /* ================= MAIN APP HEADER ================= */
     #appContainer { display: none; }
@@ -523,24 +535,23 @@
       <div class="login-emblem">🏛️</div>
       <h1>कार्यालय नगर पंचायत पामगढ़</h1>
       <p>जिला जांजगीर चांपा (छ.ग.) • डिजिटल चेक पंजी पोर्टल</p>
-      <form id="loginForm" autocomplete="off">
-        <div class="login-group">
-          <label for="loginUser">यूज़र आईडी (User ID)</label>
-          <div class="login-input-wrap">
-            <span>👤</span>
-            <input type="text" id="loginUser" required autocomplete="off" />
-          </div>
+      <div class="login-group">
+        <label for="loginUser">यूज़र आईडी (User ID)</label>
+        <div class="login-input-wrap">
+          <span class="icon-left">👤</span>
+          <input type="text" id="loginUser" onkeydown="if(event.key==='Enter') handleLogin()" />
         </div>
-        <div class="login-group">
-          <label for="loginPass">पासवर्ड (Password)</label>
-          <div class="login-input-wrap">
-            <span>🔒</span>
-            <input type="password" id="loginPass" required autocomplete="new-password" />
-          </div>
+      </div>
+      <div class="login-group">
+        <label for="loginPass">पासवर्ड (Password)</label>
+        <div class="login-input-wrap">
+          <span class="icon-left">🔒</span>
+          <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" />
+          <button type="button" class="toggle-pass" onclick="togglePassView()" title="पासवर्ड देखें">👁️</button>
         </div>
-        <button type="submit" class="btn-login">पोर्टल में प्रवेश करें →</button>
-        <div class="login-error" id="loginError">गलत यूज़र आईडी या पासवर्ड! कृपया पुनः प्रयास करें।</div>
-      </form>
+      </div>
+      <button type="button" class="btn-login" onclick="handleLogin()">पोर्टल में प्रवेश करें →</button>
+      <div class="login-error" id="loginError">गलत यूज़र आईडी या पासवर्ड! कृपया पुनः प्रयास करें।</div>
     </div>
   </div>
 
@@ -559,7 +570,7 @@
         <div class="sync-badge offline" id="syncStatusBadge" onclick="openFirebaseModal()" title="3 कंप्यूटर Cloud Sync सेटिंग">
           <span>☁️</span> <span id="syncStatusText">Local Mode (Sync सेट करें)</span>
         </div>
-        <button class="btn-logout" onclick="logout()">लॉगआउट</button>
+        <button type="button" class="btn-logout" onclick="logout()">लॉगआउट</button>
       </div>
     </header>
 
@@ -567,15 +578,15 @@
       <!-- Slim Navigation & Control Bar -->
       <div class="control-bar">
         <div class="nav-tabs">
-          <button class="tab-btn active" onclick="switchTab('register', this)">📒 चेक पंजी</button>
-          <button class="tab-btn" onclick="switchTab('payee', this)">👥 भुगतान मास्टर</button>
-          <button class="tab-btn" onclick="switchTab('head', this)">🏷️ मद मास्टर</button>
+          <button type="button" class="tab-btn active" onclick="switchTab('register', this)">📒 चेक पंजी</button>
+          <button type="button" class="tab-btn" onclick="switchTab('payee', this)">👥 भुगतान मास्टर</button>
+          <button type="button" class="tab-btn" onclick="switchTab('head', this)">🏷️ मद मास्टर</button>
         </div>
         <div class="action-buttons">
-          <button class="btn btn-primary-add" onclick="openEntryModal()">➕ नई चेक एंट्री जोड़ें</button>
-          <button class="btn btn-excel" onclick="exportToCSV()">📊 Excel / CSV</button>
-          <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट पंजी</button>
-          <button class="btn" onclick="exportJSON()">💾 बैकअप</button>
+          <button type="button" class="btn btn-primary-add" onclick="openEntryModal()">➕ नई चेक एंट्री जोड़ें</button>
+          <button type="button" class="btn btn-excel" onclick="exportToCSV()">📊 Excel / CSV</button>
+          <button type="button" class="btn btn-print" onclick="window.print()">🖨️ प्रिंट पंजी</button>
+          <button type="button" class="btn" onclick="exportJSON()">💾 बैकअप</button>
           <label class="btn" style="cursor:pointer;">
             📂 रिस्टोर
             <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
@@ -650,7 +661,7 @@
             <input type="date" id="filterTo" onchange="renderTable()" />
           </div>
           <div class="filter-item">
-            <button class="btn" style="width:100%; justify-content:center;" onclick="resetFilters()">🔄 फ़िल्टर रीसेट</button>
+            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="resetFilters()">🔄 फ़िल्टर रीसेट</button>
           </div>
         </div>
 
@@ -696,7 +707,7 @@
         <h2 style="font-size:17px; margin-bottom:14px;">👥 भुगतान प्राप्तकर्ता मास्टर (Payee Master)</h2>
         <div class="master-add-row">
           <input type="text" id="newPayeeInput" placeholder="नया फर्म / ठेकेदार / व्यक्ति का नाम..." />
-          <button class="btn btn-primary-add" onclick="addMaster('payees', 'newPayeeInput')">➕ जोड़ें</button>
+          <button type="button" class="btn btn-primary-add" onclick="addMaster('payees', 'newPayeeInput')">➕ जोड़ें</button>
         </div>
         <div class="master-list" id="payeeMasterList"></div>
       </div>
@@ -706,7 +717,7 @@
         <h2 style="font-size:17px; margin-bottom:14px;">🏷️ मद का नाम मास्टर (Head of Account)</h2>
         <div class="master-add-row">
           <input type="text" id="newHeadInput" placeholder="नया योजना / मद का नाम..." />
-          <button class="btn btn-primary-add" onclick="addMaster('heads', 'newHeadInput')">➕ जोड़ें</button>
+          <button type="button" class="btn btn-primary-add" onclick="addMaster('heads', 'newHeadInput')">➕ जोड़ें</button>
         </div>
         <div class="master-list" id="headMasterList"></div>
       </div>
@@ -718,9 +729,9 @@
     <div class="modal-box">
       <div class="modal-header">
         <h2 id="modalTitle">➕ नई चेक एंट्री जोड़ें</h2>
-        <button class="modal-close" onclick="closeEntryModal()">&times;</button>
+        <button type="button" class="modal-close" onclick="closeEntryModal()">&times;</button>
       </div>
-      <form id="chequeForm">
+      <form id="chequeForm" onsubmit="saveChequeRecord(event)">
         <input type="hidden" id="editId" />
         <div class="modal-body">
           <div class="form-grid">
@@ -783,7 +794,7 @@
     <div class="modal-box" style="max-width:540px;">
       <div class="modal-header">
         <h2>☁️ तीनों कंप्यूटरों के लिए Firebase Live Sync</h2>
-        <button class="modal-close" onclick="closeFirebaseModal()">&times;</button>
+        <button type="button" class="modal-close" onclick="closeFirebaseModal()">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size:13px; color:#475569; margin-bottom:10px;">
@@ -800,77 +811,99 @@
 
   <script>
     // ================= AUTHENTICATION =================
-    const USERS = {
-      admin: { pass: 'admin123', welcome: 'Welcome Nagar Panchayat Pamgarh Account Section' },
-      operator1: { pass: 'ajay123', welcome: 'Welcome Ajay' },
-      operator2: { pass: 'himanshu123', welcome: 'Welcome Himanshu' }
+    var USERS = {
+      'admin': { pass: 'admin123', welcome: 'Welcome Nagar Panchayat Pamgarh Account Section' },
+      'operator1': { pass: 'ajay123', welcome: 'Welcome Ajay' },
+      'operator2': { pass: 'himanshu123', welcome: 'Welcome Himanshu' }
     };
 
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim().toLowerCase();
-      const p = document.getElementById('loginPass').value.trim();
-      if (USERS[u] && USERS[u].pass === p) {
-        sessionStorage.setItem('np_pamgarh_user', u);
+    function togglePassView() {
+      var inp = document.getElementById('loginPass');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLogin() {
+      var uRaw = document.getElementById('loginUser').value || '';
+      var pRaw = document.getElementById('loginPass').value || '';
+      var u = uRaw.trim().toLowerCase();
+      var p = pRaw.trim();
+      var errEl = document.getElementById('loginError');
+
+      if (USERS.hasOwnProperty(u) && USERS[u].pass === p) {
+        errEl.style.display = 'none';
+        try { sessionStorage.setItem('np_pamgarh_user', u); } catch (e) {}
         initApp(u);
       } else {
-        document.getElementById('loginError').style.display = 'block';
+        errEl.style.display = 'block';
       }
-    });
+    }
 
     function logout() {
-      sessionStorage.removeItem('np_pamgarh_user');
-      location.reload();
+      try { sessionStorage.removeItem('np_pamgarh_user'); } catch (e) {}
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
     }
 
     // ================= STATE & STORAGE =================
-    let appData = {
+    var appData = {
       entries: [],
       payees: ['मेसर्स श्रीराम कंस्ट्रक्शन', 'छत्तीसगढ़ राज्य विद्युत मंडल', 'राजेश ट्रेडर्स पामगढ़'],
       heads: ['चुंगी क्षतिपूर्ति', '15वां वित्त आयोग', 'मूलभूत सुविधा निधि', 'वेतन एवं भत्ते', 'स्वच्छ भारत मिशन']
     };
-    let fbPollingTimer = null;
-    let fbDbUrl = null;
+    var fbPollingTimer = null;
+    var fbDbUrl = null;
 
     function initApp(userKey) {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'block';
       document.getElementById('welcomeText').textContent = '👤 ' + USERS[userKey].welcome;
 
-      const localSaved = localStorage.getItem('pamgarh_cheque_data_v7');
-      if (localSaved) {
-        try {
-          const parsed = JSON.parse(localSaved);
-          if (parsed && Array.isArray(parsed.entries)) appData = parsed;
-        } catch (e) {}
-      }
+      try {
+        var localSaved = localStorage.getItem('pamgarh_cheque_data_v7');
+        if (localSaved) {
+          var parsed = JSON.parse(localSaved);
+          if (parsed && Array.isArray(parsed.entries)) {
+            appData = parsed;
+          }
+        }
+      } catch (e) {}
+
       refreshAllUI();
       initFirebaseSync();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedUser = sessionStorage.getItem('np_pamgarh_user');
-      if (savedUser && USERS[savedUser]) initApp(savedUser);
-    });
+    window.onload = function() {
+      try {
+        var savedUser = sessionStorage.getItem('np_pamgarh_user');
+        if (savedUser && USERS.hasOwnProperty(savedUser)) {
+          initApp(savedUser);
+        }
+      } catch (e) {}
+    };
 
     function saveData() {
-      localStorage.setItem('pamgarh_cheque_data_v7', JSON.stringify(appData));
+      try {
+        localStorage.setItem('pamgarh_cheque_data_v7', JSON.stringify(appData));
+      } catch (e) {}
+
       if (fbDbUrl) {
         fetch(fbDbUrl + '/pamgarh_cheque_register.json', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appData)
-        }).catch(err => console.error('Sync Write Error:', err));
+        }).catch(function(err) { console.error('Sync Write Error:', err); });
       }
       refreshAllUI();
     }
 
-    // ================= FIREBASE REST LIVE SYNC (ZERO EXTERNAL SDK NEEDED) =================
+    // ================= FIREBASE REST LIVE SYNC =================
     function initFirebaseSync() {
-      const cfgStr = localStorage.getItem('pamgarh_fb_config');
-      if (!cfgStr) return;
       try {
-        const cfg = JSON.parse(cfgStr);
+        var cfgStr = localStorage.getItem('pamgarh_fb_config');
+        if (!cfgStr) return;
+        var cfg = JSON.parse(cfgStr);
         if (!cfg.databaseURL) return;
         fbDbUrl = cfg.databaseURL.replace(/\/$/, '');
         pullFromFirebase();
@@ -884,58 +917,67 @@
     function pullFromFirebase() {
       if (!fbDbUrl) return;
       fetch(fbDbUrl + '/pamgarh_cheque_register.json')
-        .then(res => res.json())
-        .then(val => {
-          const badge = document.getElementById('syncStatusBadge');
+        .then(function(res) { return res.json(); })
+        .then(function(val) {
+          var badge = document.getElementById('syncStatusBadge');
           badge.classList.remove('offline');
           document.getElementById('syncStatusText').textContent = 'Live Cloud Sync Active';
           if (val && typeof val === 'object') {
-            const remoteStr = JSON.stringify({
+            var remoteObj = {
               entries: val.entries || [],
               payees: val.payees || appData.payees,
               heads: val.heads || appData.heads
-            });
-            const localStr = JSON.stringify(appData);
+            };
+            var remoteStr = JSON.stringify(remoteObj);
+            var localStr = JSON.stringify(appData);
             if (remoteStr !== localStr) {
-              appData = JSON.parse(remoteStr);
-              localStorage.setItem('pamgarh_cheque_data_v7', remoteStr);
+              appData = remoteObj;
+              try { localStorage.setItem('pamgarh_cheque_data_v7', remoteStr); } catch (e) {}
               refreshAllUI();
             }
           }
         })
-        .catch(() => {
+        .catch(function() {
           document.getElementById('syncStatusText').textContent = 'Sync Reconnecting...';
         });
     }
 
     function openFirebaseModal() {
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem('pamgarh_fb_config') || '';
+      try {
+        document.getElementById('firebaseConfigInput').value = localStorage.getItem('pamgarh_fb_config') || '';
+      } catch (e) {}
       document.getElementById('firebaseModal').style.display = 'flex';
     }
     function closeFirebaseModal() { document.getElementById('firebaseModal').style.display = 'none'; }
     function saveFirebaseConfig() {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
+      var raw = document.getElementById('firebaseConfigInput').value.trim();
       try {
-        const parsed = JSON.parse(raw);
+        var parsed = JSON.parse(raw);
         if (!parsed.databaseURL) {
           alert('firebaseConfig में databaseURL होना आवश्यक है।');
           return;
         }
         localStorage.setItem('pamgarh_fb_config', raw);
         closeFirebaseModal();
-        location.reload();
+        initFirebaseSync();
       } catch (e) {
         alert('कृपया सही JSON प्रारूप में firebaseConfig पेस्ट करें।');
       }
     }
     function clearFirebaseConfig() {
-      localStorage.removeItem('pamgarh_fb_config');
-      location.reload();
+      try { localStorage.removeItem('pamgarh_fb_config'); } catch (e) {}
+      fbDbUrl = null;
+      if (fbPollingTimer) clearInterval(fbPollingTimer);
+      var badge = document.getElementById('syncStatusBadge');
+      badge.classList.add('offline');
+      document.getElementById('syncStatusText').textContent = 'Local Mode (Sync सेट करें)';
+      closeFirebaseModal();
     }
 
     // ================= TABS & UI REFRESH =================
     function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      var btns = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
       btn.classList.add('active');
       document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
       document.getElementById('tab-payee').style.display = tab === 'payee' ? 'block' : 'none';
@@ -952,31 +994,33 @@
     }
 
     function populateMasters() {
-      const headFilter = document.getElementById('filterHead');
-      const curHead = headFilter.value;
-      headFilter.innerHTML = '<option value="">सभी मद</option>' + appData.heads.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      var headFilter = document.getElementById('filterHead');
+      var curHead = headFilter.value;
+      headFilter.innerHTML = '<option value="">सभी मद</option>' + appData.heads.map(function(h) {
+        return '<option value="' + escapeHtml(h) + '">' + escapeHtml(h) + '</option>';
+      }).join('');
       headFilter.value = curHead;
 
-      document.getElementById('headOptions').innerHTML = appData.heads.map(h => `<option value="${escapeHtml(h)}">`).join('');
-      document.getElementById('payeeOptions').innerHTML = appData.payees.map(p => `<option value="${escapeHtml(p)}">`).join('');
+      document.getElementById('headOptions').innerHTML = appData.heads.map(function(h) {
+        return '<option value="' + escapeHtml(h) + '">';
+      }).join('');
+      document.getElementById('payeeOptions').innerHTML = appData.payees.map(function(p) {
+        return '<option value="' + escapeHtml(p) + '">';
+      }).join('');
 
-      document.getElementById('payeeMasterList').innerHTML = appData.payees.map((p, i) => `
-        <div class="master-item">
-          <span>${escapeHtml(p)}</span>
-          <button class="icon-btn del" onclick="deleteMaster('payees', ${i})" title="हटाएं">🗑️</button>
-        </div>`).join('');
+      document.getElementById('payeeMasterList').innerHTML = appData.payees.map(function(p, i) {
+        return '<div class="master-item"><span>' + escapeHtml(p) + '</span><button type="button" class="icon-btn del" onclick="deleteMaster('payees', ' + i + ')" title="हटाएं">🗑️</button></div>';
+      }).join('');
 
-      document.getElementById('headMasterList').innerHTML = appData.heads.map((h, i) => `
-        <div class="master-item">
-          <span>${escapeHtml(h)}</span>
-          <button class="icon-btn del" onclick="deleteMaster('heads', ${i})" title="हटाएं">🗑️</button>
-        </div>`).join('');
+      document.getElementById('headMasterList').innerHTML = appData.heads.map(function(h, i) {
+        return '<div class="master-item"><span>' + escapeHtml(h) + '</span><button type="button" class="icon-btn del" onclick="deleteMaster('heads', ' + i + ')" title="हटाएं">🗑️</button></div>';
+      }).join('');
     }
 
     function addMaster(type, inputId) {
-      const val = document.getElementById(inputId).value.trim();
+      var val = document.getElementById(inputId).value.trim();
       if (!val) return;
-      if (!appData[type].includes(val)) {
+      if (appData[type].indexOf(val) === -1) {
         appData[type].push(val);
         saveData();
       }
@@ -991,13 +1035,13 @@
     }
 
     // ================= ENTRY MODAL & CRUD =================
-    function openEntryModal(id = null) {
+    function openEntryModal(id) {
       document.getElementById('chequeForm').reset();
       document.getElementById('dupWarning').style.display = 'none';
       document.getElementById('editId').value = '';
 
       if (id) {
-        const item = appData.entries.find(x => x.id === id);
+        var item = appData.entries.find(function(x) { return x.id === id; });
         if (!item) return;
         document.getElementById('modalTitle').textContent = '✏️ चेक एंट्री संशोधित करें';
         document.getElementById('editId').value = item.id;
@@ -1012,7 +1056,8 @@
         document.getElementById('fRemark').value = item.remark || '';
       } else {
         document.getElementById('modalTitle').textContent = '➕ नई चेक एंट्री जोड़ें';
-        document.getElementById('fDate').valueAsDate = new Date();
+        var today = new Date().toISOString().split('T')[0];
+        document.getElementById('fDate').value = today;
       }
       document.getElementById('entryModal').style.display = 'flex';
     }
@@ -1020,23 +1065,23 @@
     function closeEntryModal() { document.getElementById('entryModal').style.display = 'none'; }
 
     function checkDuplicateCheque() {
-      const cNo = document.getElementById('fChequeNo').value.trim();
-      const editId = document.getElementById('editId').value;
-      const exists = appData.entries.some(x => x.chequeNo === cNo && x.id !== editId);
-      document.getElementById('dupWarning').style.display = exists && cNo ? 'block' : 'none';
+      var cNo = document.getElementById('fChequeNo').value.trim();
+      var editId = document.getElementById('editId').value;
+      var exists = appData.entries.some(function(x) { return x.chequeNo === cNo && x.id !== editId; });
+      document.getElementById('dupWarning').style.display = (exists && cNo) ? 'block' : 'none';
     }
 
-    document.getElementById('chequeForm').addEventListener('submit', function(e) {
+    function saveChequeRecord(e) {
       e.preventDefault();
-      const editId = document.getElementById('editId').value;
-      const headVal = document.getElementById('fHead').value.trim();
-      const payeeVal = document.getElementById('fPayee').value.trim();
+      var editId = document.getElementById('editId').value;
+      var headVal = document.getElementById('fHead').value.trim();
+      var payeeVal = document.getElementById('fPayee').value.trim();
 
-      if (headVal && !appData.heads.includes(headVal)) appData.heads.push(headVal);
-      if (payeeVal && !appData.payees.includes(payeeVal)) appData.payees.push(payeeVal);
+      if (headVal && appData.heads.indexOf(headVal) === -1) appData.heads.push(headVal);
+      if (payeeVal && appData.payees.indexOf(payeeVal) === -1) appData.payees.push(payeeVal);
 
-      const record = {
-        id: editId || 'CHK_' + Date.now(),
+      var record = {
+        id: editId || ('CHK_' + Date.now()),
         date: document.getElementById('fDate').value,
         voucher: document.getElementById('fVoucher').value.trim(),
         head: headVal,
@@ -1049,7 +1094,7 @@
       };
 
       if (editId) {
-        const idx = appData.entries.findIndex(x => x.id === editId);
+        var idx = appData.entries.findIndex(function(x) { return x.id === editId; });
         if (idx > -1) appData.entries[idx] = record;
       } else {
         appData.entries.unshift(record);
@@ -1057,10 +1102,10 @@
 
       saveData();
       closeEntryModal();
-    });
+    }
 
     function toggleStatus(id) {
-      const item = appData.entries.find(x => x.id === id);
+      var item = appData.entries.find(function(x) { return x.id === id; });
       if (item) {
         item.status = item.status === 'Cleared' ? 'Pending' : 'Cleared';
         saveData();
@@ -1069,7 +1114,7 @@
 
     function deleteEntry(id) {
       if (confirm('क्या आप वाकई इस चेक एंट्री को हटाना चाहते हैं?')) {
-        appData.entries = appData.entries.filter(x => x.id !== id);
+        appData.entries = appData.entries.filter(function(x) { return x.id !== id; });
         saveData();
       }
     }
@@ -1081,8 +1126,8 @@
 
     function formatDateHI(iso) {
       if (!iso) return '';
-      const [y, m, d] = iso.split('-');
-      return `${d}-${m}-${y}`;
+      var parts = iso.split('-');
+      return parts.length === 3 ? (parts[2] + '-' + parts[1] + '-' + parts[0]) : iso;
     }
 
     function resetFilters() {
@@ -1095,23 +1140,25 @@
     }
 
     function renderTable() {
-      const q = document.getElementById('filterSearch').value.toLowerCase();
-      const fHead = document.getElementById('filterHead').value;
-      const fStatus = document.getElementById('filterStatus').value;
-      const fFrom = document.getElementById('filterFrom').value;
-      const fTo = document.getElementById('filterTo').value;
+      var q = document.getElementById('filterSearch').value.toLowerCase();
+      var fHead = document.getElementById('filterHead').value;
+      var fStatus = document.getElementById('filterStatus').value;
+      var fFrom = document.getElementById('filterFrom').value;
+      var fTo = document.getElementById('filterTo').value;
 
-      const filtered = appData.entries.filter(item => {
-        const matchQ = !q || [item.chequeNo, item.voucher, item.payee, item.desc, item.head].some(v => (v || '').toLowerCase().includes(q));
-        const matchH = !fHead || item.head === fHead;
-        const matchS = !fStatus || item.status === fStatus;
-        const matchFrom = !fFrom || item.date >= fFrom;
-        const matchTo = !fTo || item.date <= fTo;
+      var filtered = appData.entries.filter(function(item) {
+        var matchQ = !q || [item.chequeNo, item.voucher, item.payee, item.desc, item.head].some(function(v) {
+          return String(v || '').toLowerCase().indexOf(q) !== -1;
+        });
+        var matchH = !fHead || item.head === fHead;
+        var matchS = !fStatus || item.status === fStatus;
+        var matchFrom = !fFrom || item.date >= fFrom;
+        var matchTo = !fTo || item.date <= fTo;
         return matchQ && matchH && matchS && matchFrom && matchTo;
       });
 
-      let total = 0, cleared = 0, pending = 0, cCount = 0, pCount = 0;
-      filtered.forEach(x => {
+      var total = 0, cleared = 0, pending = 0, cCount = 0, pCount = 0;
+      filtered.forEach(function(x) {
         total += x.amount;
         if (x.status === 'Cleared') { cleared += x.amount; cCount++; }
         else { pending += x.amount; pCount++; }
@@ -1120,71 +1167,70 @@
       document.getElementById('statCount').textContent = filtered.length;
       document.getElementById('statTotal').textContent = '₹ ' + formatINR(total);
       document.getElementById('statCleared').textContent = '₹ ' + formatINR(cleared);
-      document.getElementById('statClearedCount').textContent = `${cCount} चेक क्लियर`;
+      document.getElementById('statClearedCount').textContent = cCount + ' चेक क्लियर';
       document.getElementById('statPending').textContent = '₹ ' + formatINR(pending);
-      document.getElementById('statPendingCount').textContent = `${pCount} चेक लंबित`;
+      document.getElementById('statPendingCount').textContent = pCount + ' चेक लंबित';
 
-      const tbody = document.getElementById('registerBody');
+      var tbody = document.getElementById('registerBody');
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:32px; color:#64748b;">कोई रिकॉर्ड उपलब्ध नहीं है। ऊपर <b>"➕ नई चेक एंट्री जोड़ें"</b> बटन दबाकर प्रविष्टि करें।</td></tr>`;
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:32px; color:#64748b;">कोई रिकॉर्ड उपलब्ध नहीं है। ऊपर <b>"➕ नई चेक एंट्री जोड़ें"</b> बटन दबाकर प्रविष्टि करें।</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td style="white-space:nowrap;">${formatDateHI(item.date)}</td>
-          <td><b>${escapeHtml(item.voucher)}</b></td>
-          <td><span class="badge-head">${escapeHtml(item.head)}</span></td>
-          <td><b>${escapeHtml(item.payee)}</b></td>
-          <td>${escapeHtml(item.desc)}</td>
-          <td class="amt-cell">${formatINR(item.amount)}</td>
-          <td><span class="cheque-pill">${escapeHtml(item.chequeNo)}</span></td>
-          <td>
-            <span class="badge-status ${item.status === 'Cleared' ? 'status-cleared' : 'status-pending'}" onclick="toggleStatus('${item.id}')" title="स्टेटस बदलने के लिए क्लिक करें">
-              ${item.status === 'Cleared' ? '✅ Cleared' : '⏳ Pending'}
-            </span>
-          </td>
-          <td>${escapeHtml(item.remark || '-')}</td>
-          <td class="no-print">
-            <div class="row-actions">
-              <button class="icon-btn edit" onclick="openEntryModal('${item.id}')" title="संपादित करें">✏️</button>
-              <button class="icon-btn del" onclick="deleteEntry('${item.id}')" title="हटाएं">🗑️</button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map(function(item, idx) {
+        var stClass = item.status === 'Cleared' ? 'status-cleared' : 'status-pending';
+        var stLabel = item.status === 'Cleared' ? '✅ Cleared' : '⏳ Pending';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td style="white-space:nowrap;">' + formatDateHI(item.date) + '</td>' +
+          '<td><b>' + escapeHtml(item.voucher) + '</b></td>' +
+          '<td><span class="badge-head">' + escapeHtml(item.head) + '</span></td>' +
+          '<td><b>' + escapeHtml(item.payee) + '</b></td>' +
+          '<td>' + escapeHtml(item.desc) + '</td>' +
+          '<td class="amt-cell">' + formatINR(item.amount) + '</td>' +
+          '<td><span class="cheque-pill">' + escapeHtml(item.chequeNo) + '</span></td>' +
+          '<td><span class="badge-status ' + stClass + '" onclick="toggleStatus('' + item.id + '')" title="स्टेटस बदलने के लिए क्लिक करें">' + stLabel + '</span></td>' +
+          '<td>' + escapeHtml(item.remark || '-') + '</td>' +
+          '<td class="no-print"><div class="row-actions">' +
+            '<button type="button" class="icon-btn edit" onclick="openEntryModal('' + item.id + '')" title="संपादित करें">✏️</button>' +
+            '<button type="button" class="icon-btn del" onclick="deleteEntry('' + item.id + '')" title="हटाएं">🗑️</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('');
     }
 
     // ================= EXPORT & BACKUP =================
     function exportToCSV() {
-      const headers = ['क्रमांक', 'दिनांक', 'व्हाउचर क्रमांक', 'मद का नाम', 'भुगतान जिसे दिया गया', 'भुगतान का विवरण', 'व्हाउचर रकम', 'चेक क्रमांक', 'चेक स्टेटस', 'रिमार्क'];
-      const rows = appData.entries.map((x, i) => [
-        i + 1, formatDateHI(x.date), x.voucher, x.head, x.payee, x.desc, x.amount, x.chequeNo, x.status, x.remark || ''
-      ]);
-      const csvContent = '\uFEFF' + [headers, ...rows].map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
+      var headers = ['क्रमांक', 'दिनांक', 'व्हाउचर क्रमांक', 'मद का नाम', 'भुगतान जिसे दिया गया', 'भुगतान का विवरण', 'व्हाउचर रकम', 'चेक क्रमांक', 'चेक स्टेटस', 'रिमार्क'];
+      var rows = appData.entries.map(function(x, i) {
+        return [i + 1, formatDateHI(x.date), x.voucher, x.head, x.payee, x.desc, x.amount, x.chequeNo, x.status, x.remark || ''];
+      });
+      var csvLines = [headers].concat(rows).map(function(e) {
+        return e.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+      });
+      var csvContent = '\uFEFF' + csvLines.join('\n');
+      var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Pamgarh_Cheque_Register_${new Date().toISOString().slice(0,10)}.csv`;
+      link.download = 'Pamgarh_Cheque_Register_' + new Date().toISOString().slice(0, 10) + '.csv';
       link.click();
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
+      var blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      var link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `Pamgarh_Cheque_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      link.download = 'Pamgarh_Cheque_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
       link.click();
     }
 
     function importJSON(event) {
-      const file = event.target.files[0];
+      var file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const parsed = JSON.parse(e.target.result);
+          var parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.entries)) {
             appData = parsed;
             saveData();
