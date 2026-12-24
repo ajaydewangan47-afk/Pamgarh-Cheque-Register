@@ -51,20 +51,18 @@
           <span class="mt-2 inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">डिजिटल चेक पंजी पोर्टल</span>
         </div>
 
-        <div class="space-y-4">
+        <form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">यूज़र आईडी (User ID)</label>
             <input type="text" id="loginUserId" autocomplete="off" placeholder="यूज़र आईडी दर्ज करें"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
-              onkeydown="if(event.key==='Enter'){document.getElementById('loginPassword').focus();}" />
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium" />
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">पासवर्ड (Password)</label>
             <div class="relative">
               <input type="password" id="loginPassword" autocomplete="new-password" placeholder="पासवर्ड दर्ज करें"
-                class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium"
-                onkeydown="if(event.key==='Enter'){doLogin();}" />
+                class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium" />
               <button type="button" onclick="togglePasswordVisibility()" title="पासवर्ड देखें / छिपाएं"
                 class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-blue-700 focus:outline-none">
                 <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -78,15 +76,13 @@
             </div>
           </div>
 
-          <button type="button" onclick="doLogin()"
+          <button type="submit" id="loginSubmitBtn"
             class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-700/20 text-base cursor-pointer">
             पोर्टल में प्रवेश करें →
           </button>
-        </div>
+        </form>
 
-        <p id="loginError" class="text-red-600 text-sm font-semibold mt-4 text-center hidden bg-red-50 py-2 rounded-lg border border-red-200">
-          गलत यूज़र आईडी या पासवर्ड! पुनः प्रयास करें।
-        </p>
+        <p id="loginError" class="text-red-600 text-sm font-semibold mt-4 text-center hidden bg-red-50 py-2 px-3 rounded-lg border border-red-200"></p>
       </div>
     </div>
   </div>
@@ -382,7 +378,7 @@
 
   <!-- मुख्य लॉगिन और UI स्क्रिप्ट -->
   <script>
-    const OFFICE_USERS = {
+    var OFFICE_USERS = {
       "admin": {
         pass: "pamgarh@123",
         name: "Account Section",
@@ -407,9 +403,9 @@
     window.fbHooks = null;
 
     function togglePasswordVisibility() {
-      const pwdInput = document.getElementById("loginPassword");
-      const eyeOpen = document.getElementById("eyeOpenIcon");
-      const eyeClosed = document.getElementById("eyeClosedIcon");
+      var pwdInput = document.getElementById("loginPassword");
+      var eyeOpen = document.getElementById("eyeOpenIcon");
+      var eyeClosed = document.getElementById("eyeClosedIcon");
       if (pwdInput.type === "password") {
         pwdInput.type = "text";
         eyeOpen.classList.add("hidden");
@@ -424,28 +420,45 @@
     function triggerWelcomeMessage(msg, isFreshLogin) {
       document.getElementById("welcomeHeaderBanner").textContent = msg;
       if (isFreshLogin) {
-        const toast = document.getElementById("welcomeToast");
+        var toast = document.getElementById("welcomeToast");
         document.getElementById("welcomeToastText").textContent = msg;
         toast.classList.remove("hidden");
-        setTimeout(() => toast.classList.add("hidden"), 4500);
+        setTimeout(function() { toast.classList.add("hidden"); }, 4500);
       }
     }
 
-    function doLogin() {
-      const userId = document.getElementById("loginUserId").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value.trim();
+    function doLogin(event) {
+      if (event && event.preventDefault) {
+        event.preventDefault();
+      }
+      var rawUser = document.getElementById("loginUserId").value || "";
+      var rawPass = document.getElementById("loginPassword").value || "";
+      var userId = rawUser.trim().toLowerCase();
+      var pass = rawPass.trim();
+      var errEl = document.getElementById("loginError");
+
+      if (!userId || !pass) {
+        errEl.textContent = "कृपया यूज़र आईडी और पासवर्ड दोनों दर्ज करें।";
+        errEl.classList.remove("hidden");
+        return false;
+      }
 
       if (OFFICE_USERS[userId] && OFFICE_USERS[userId].pass === pass) {
+        errEl.classList.add("hidden");
         window.currentUser = {
           id: userId,
           name: OFFICE_USERS[userId].name,
           welcomeMsg: OFFICE_USERS[userId].welcomeMsg
         };
-        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(window.currentUser));
+        try {
+          sessionStorage.setItem("np_pamgarh_user", JSON.stringify(window.currentUser));
+        } catch (e) {}
         showApp(true);
       } else {
-        document.getElementById("loginError").classList.remove("hidden");
+        errEl.textContent = "गलत यूज़र आईडी या पासवर्ड! (ID: '" + userId + "', पासवर्ड अक्षर: " + pass.length + ")";
+        errEl.classList.remove("hidden");
       }
+      return false;
     }
 
     function showApp(isFreshLogin) {
@@ -462,30 +475,32 @@
     }
 
     function doLogout() {
-      sessionStorage.removeItem("np_pamgarh_user");
+      try { sessionStorage.removeItem("np_pamgarh_user"); } catch (e) {}
       location.reload();
     }
 
     function saveLocal() {
-      localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
-      localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
-      localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
+      try {
+        localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
+        localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
+        localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
+      } catch (e) {}
     }
 
     function updateDropdowns() {
-      const headSel = document.getElementById("headName");
-      const paidSel = document.getElementById("paidTo");
-      const filterHeadSel = document.getElementById("filterHead");
-      const curHead = headSel.value;
-      const curPaid = paidSel.value;
-      const curFilterHead = filterHeadSel.value;
+      var headSel = document.getElementById("headName");
+      var paidSel = document.getElementById("paidTo");
+      var filterHeadSel = document.getElementById("filterHead");
+      var curHead = headSel.value;
+      var curPaid = paidSel.value;
+      var curFilterHead = filterHeadSel.value;
 
       headSel.innerHTML = '<option value="">-- मद चुनें --</option>' +
-        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        window.headMaster.map(function(h) { return '<option value="' + h.name + '">' + h.name + '</option>'; }).join("");
       paidSel.innerHTML = '<option value="">-- नाम चुनें --</option>' +
-        window.payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+        window.payeeMaster.map(function(p) { return '<option value="' + p.name + '">' + p.name + '</option>'; }).join("");
       filterHeadSel.innerHTML = '<option value="All">सभी मद (All Heads)</option>' +
-        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        window.headMaster.map(function(h) { return '<option value="' + h.name + '">' + h.name + '</option>'; }).join("");
 
       headSel.value = curHead;
       paidSel.value = curPaid;
@@ -493,17 +508,17 @@
     }
 
     async function addMasterItem(type, inputId) {
-      const input = document.getElementById(inputId);
-      const val = input.value.trim();
+      var input = document.getElementById(inputId);
+      var val = input.value.trim();
       if (!val) return;
-      const colName = type === 'payees' ? 'master_payees' : 'master_heads';
+      var colName = type === 'payees' ? 'master_payees' : 'master_heads';
 
       if (window.fbHooks && window.fbHooks.isConnected) {
         await window.fbHooks.addMaster(colName, val);
       } else {
-        const list = type === 'payees' ? window.payeeMaster : window.headMaster;
+        var list = type === 'payees' ? window.payeeMaster : window.headMaster;
         list.push({ id: Date.now().toString(), name: val });
-        list.sort((a,b) => a.name.localeCompare(b.name));
+        list.sort(function(a, b) { return a.name.localeCompare(b.name); });
         saveLocal();
         updateDropdowns();
         renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
@@ -516,8 +531,8 @@
       if (window.fbHooks && window.fbHooks.isConnected) {
         await window.fbHooks.deleteDocById(colName, id);
       } else {
-        if (colName === 'master_payees') window.payeeMaster = window.payeeMaster.filter(i => i.id !== id);
-        else window.headMaster = window.headMaster.filter(i => i.id !== id);
+        if (colName === 'master_payees') window.payeeMaster = window.payeeMaster.filter(function(i) { return i.id !== id; });
+        else window.headMaster = window.headMaster.filter(function(i) { return i.id !== id; });
         saveLocal();
         updateDropdowns();
         renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? window.payeeMaster : window.headMaster, colName);
@@ -525,28 +540,28 @@
     }
 
     function renderMasterList(ulId, items, colName) {
-      const ul = document.getElementById(ulId);
+      var ul = document.getElementById(ulId);
       if (items.length === 0) {
         ul.innerHTML = '<li class="p-4 text-sm text-slate-500 text-center">कोई डेटा नहीं है</li>';
         return;
       }
-      ul.innerHTML = items.map(item => `
-        <li class="flex justify-between items-center p-3.5 text-sm hover:bg-slate-50 font-medium">
-          <span>${item.name}</span>
-          <button type="button" onclick="deleteMasterItem('${colName}', '${item.id}')" class="text-rose-600 hover:underline text-xs font-bold">हटाएं</button>
-        </li>
-      `).join("");
+      ul.innerHTML = items.map(function(item) {
+        return '<li class="flex justify-between items-center p-3.5 text-sm hover:bg-slate-50 font-medium">' +
+          '<span>' + item.name + '</span>' +
+          '<button type="button" onclick="deleteMasterItem(\'' + colName + '\', \'' + item.id + '\')" class="text-rose-600 hover:underline text-xs font-bold">हटाएं</button>' +
+        '</li>';
+      }).join("");
     }
 
     function openEntryModal() {
       resetForm();
-      const modal = document.getElementById("entryModal");
+      var modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
     function closeEntryModal() {
-      const modal = document.getElementById("entryModal");
+      var modal = document.getElementById("entryModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       resetForm();
@@ -554,16 +569,16 @@
 
     async function saveEntry(e) {
       e.preventDefault();
-      const editId = document.getElementById("editDocId").value;
-      const chequeNo = document.getElementById("chequeNo").value.trim();
+      var editId = document.getElementById("editDocId").value;
+      var chequeNo = document.getElementById("chequeNo").value.trim();
 
-      const duplicate = window.allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
+      var duplicate = window.allEntries.find(function(item) { return item.chequeNo === chequeNo && item.id !== editId; });
       if (duplicate) {
-        const proceed = confirm(`चेतावनी: चेक क्रमांक "${chequeNo}" पहले से दर्ज है (दिनांक: ${duplicate.date}, राशि: ₹${duplicate.voucherAmount})। क्या आप फिर भी इसे सेव करना चाहते हैं?`);
+        var proceed = confirm('चेतावनी: चेक क्रमांक "' + chequeNo + '" पहले से दर्ज है (दिनांक: ' + duplicate.date + ', राशि: ₹' + duplicate.voucherAmount + ')। क्या आप फिर भी इसे सेव करना चाहते हैं?');
         if (!proceed) return;
       }
 
-      const data = {
+      var data = {
         date: document.getElementById("entryDate").value,
         voucherNo: document.getElementById("voucherNo").value.trim(),
         headName: document.getElementById("headName").value,
@@ -581,10 +596,10 @@
         await window.fbHooks.saveEntry(editId, data);
       } else {
         if (editId) {
-          const idx = window.allEntries.findIndex(item => item.id === editId);
-          if (idx > -1) window.allEntries[idx] = { id: editId, ...data };
+          var idx = window.allEntries.findIndex(function(item) { return item.id === editId; });
+          if (idx > -1) window.allEntries[idx] = Object.assign({ id: editId }, data);
         } else {
-          window.allEntries.unshift({ id: Date.now().toString(), ...data });
+          window.allEntries.unshift(Object.assign({ id: Date.now().toString() }, data));
         }
         saveLocal();
         renderTable();
@@ -593,7 +608,7 @@
     }
 
     function editEntry(id) {
-      const item = window.allEntries.find(e => e.id === id);
+      var item = window.allEntries.find(function(e) { return e.id === id; });
       if (!item) return;
       document.getElementById("editDocId").value = item.id;
       document.getElementById("entryDate").value = item.date;
@@ -610,19 +625,19 @@
       document.getElementById("submitBtn").textContent = "✓ अपडेट सेव करें";
       document.getElementById("modalDeleteBtn").classList.remove("hidden");
 
-      const modal = document.getElementById("entryModal");
+      var modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
     async function deleteCurrentEntry() {
-      const id = document.getElementById("editDocId").value;
+      var id = document.getElementById("editDocId").value;
       if (!id) return;
       if (!confirm("क्या आप वाकई इस चेक एंट्री को स्थायी रूप से डिलीट करना चाहते हैं?")) return;
       if (window.fbHooks && window.fbHooks.isConnected) {
         await window.fbHooks.deleteDocById("cheque_entries", id);
       } else {
-        window.allEntries = window.allEntries.filter(item => item.id !== id);
+        window.allEntries = window.allEntries.filter(function(item) { return item.id !== id; });
         saveLocal();
         renderTable();
       }
@@ -638,27 +653,27 @@
     }
 
     function renderTable() {
-      const fromDate = document.getElementById("filterFromDate").value;
-      const toDate = document.getElementById("filterToDate").value;
-      const headFilter = document.getElementById("filterHead").value;
-      const statusFilter = document.getElementById("filterStatus").value;
-      const search = document.getElementById("filterSearch").value.toLowerCase();
+      var fromDate = document.getElementById("filterFromDate").value;
+      var toDate = document.getElementById("filterToDate").value;
+      var headFilter = document.getElementById("filterHead").value;
+      var statusFilter = document.getElementById("filterStatus").value;
+      var search = document.getElementById("filterSearch").value.toLowerCase();
 
-      const filtered = window.allEntries.filter(item => {
+      var filtered = window.allEntries.filter(function(item) {
         if (fromDate && item.date < fromDate) return false;
         if (toDate && item.date > toDate) return false;
         if (headFilter !== "All" && item.headName !== headFilter) return false;
         if (statusFilter !== "All" && item.status !== statusFilter) return false;
         if (search) {
-          const text = `${item.voucherNo} ${item.headName} ${item.paidTo} ${item.paymentDetails} ${item.chequeNo} ${item.remark}`.toLowerCase();
-          if (!text.includes(search)) return false;
+          var text = (item.voucherNo + " " + item.headName + " " + item.paidTo + " " + item.paymentDetails + " " + item.chequeNo + " " + item.remark).toLowerCase();
+          if (text.indexOf(search) === -1) return false;
         }
         return true;
       });
 
-      let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
-      window.allEntries.forEach(item => {
-        const amt = Number(item.voucherAmount) || 0;
+      var totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
+      window.allEntries.forEach(function(item) {
+        var amt = Number(item.voucherAmount) || 0;
         totalAmt += amt;
         if (item.status === "Cleared") clearedAmt += amt;
         else { pendingAmt += amt; pendingCount++; }
@@ -667,10 +682,10 @@
       document.getElementById("statTotalCount").textContent = window.allEntries.length;
       document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-      document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
+      document.getElementById("statPendingInfo").textContent = pendingCount + " (₹ " + pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + ")";
 
-      const tbody = document.getElementById("ledgerTableBody");
-      let filteredTotal = 0;
+      var tbody = document.getElementById("ledgerTableBody");
+      var filteredTotal = 0;
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-500 font-medium">कोई रिकॉर्ड नहीं मिला</td></tr>';
@@ -678,31 +693,25 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, idx) => {
-        const amt = Number(item.voucherAmount) || 0;
+      tbody.innerHTML = filtered.map(function(item, idx) {
+        var amt = Number(item.voucherAmount) || 0;
         filteredTotal += amt;
-        const badgeClass = item.status === "Cleared"
+        var badgeClass = item.status === "Cleared"
           ? "bg-emerald-100 text-emerald-800 border-emerald-300"
           : "bg-amber-100 text-amber-800 border-amber-300";
 
-        return `
-          <tr onclick="editEntry('${item.id}')" title="एडिट या डिलीट करने के लिए पंक्ति पर क्लिक करें" class="hover:bg-blue-50/70 cursor-pointer transition">
-            <td class="p-3 border-r border-slate-200 font-num text-slate-600">${idx + 1}</td>
-            <td class="p-3 border-r border-slate-200 whitespace-nowrap font-num">${item.date}</td>
-            <td class="p-3 border-r border-slate-200 font-bold font-num">${item.voucherNo}</td>
-            <td class="p-3 border-r border-slate-200">
-              <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-100">${item.headName}</span>
-            </td>
-            <td class="p-3 border-r border-slate-200 font-bold text-slate-800">${item.paidTo}</td>
-            <td class="p-3 border-r border-slate-200 text-slate-700">${item.paymentDetails}</td>
-            <td class="p-3 border-r border-slate-200 text-right font-extrabold font-num text-slate-900">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-            <td class="p-3 border-r border-slate-200 font-bold font-num text-blue-900">${item.chequeNo}</td>
-            <td class="p-3 border-r border-slate-200 text-center">
-              <span class="px-2.5 py-1 text-xs font-extrabold rounded-full border ${badgeClass}">${item.status}</span>
-            </td>
-            <td class="p-3 text-xs text-slate-600">${item.remark || "-"}</td>
-          </tr>
-        `;
+        return '<tr onclick="editEntry(\'' + item.id + '\')" title="एडिट या डिलीट करने के लिए पंक्ति पर क्लिक करें" class="hover:bg-blue-50/70 cursor-pointer transition">' +
+          '<td class="p-3 border-r border-slate-200 font-num text-slate-600">' + (idx + 1) + '</td>' +
+          '<td class="p-3 border-r border-slate-200 whitespace-nowrap font-num">' + item.date + '</td>' +
+          '<td class="p-3 border-r border-slate-200 font-bold font-num">' + item.voucherNo + '</td>' +
+          '<td class="p-3 border-r border-slate-200"><span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-100">' + item.headName + '</span></td>' +
+          '<td class="p-3 border-r border-slate-200 font-bold text-slate-800">' + item.paidTo + '</td>' +
+          '<td class="p-3 border-r border-slate-200 text-slate-700">' + item.paymentDetails + '</td>' +
+          '<td class="p-3 border-r border-slate-200 text-right font-extrabold font-num text-slate-900">' + amt.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</td>' +
+          '<td class="p-3 border-r border-slate-200 font-bold font-num text-blue-900">' + item.chequeNo + '</td>' +
+          '<td class="p-3 border-r border-slate-200 text-center"><span class="px-2.5 py-1 text-xs font-extrabold rounded-full border ' + badgeClass + '">' + item.status + '</span></td>' +
+          '<td class="p-3 text-xs text-slate-600">' + (item.remark || "-") + '</td>' +
+        '</tr>';
       }).join("");
 
       document.getElementById("tableTotalAmount").textContent = filteredTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
@@ -722,8 +731,8 @@
       document.getElementById("tabPayeeMaster").classList.toggle("hidden", tab !== 'payeeMaster');
       document.getElementById("tabHeadMaster").classList.toggle("hidden", tab !== 'headMaster');
 
-      const activeClass = "px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition";
-      const inactiveClass = "px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      var activeClass = "px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition";
+      var inactiveClass = "px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
 
       document.getElementById("tabBtnRegister").className = tab === 'register' ? activeClass : inactiveClass;
       document.getElementById("tabBtnPayeeMaster").className = tab === 'payeeMaster' ? activeClass : inactiveClass;
@@ -731,40 +740,39 @@
     }
 
     function exportCSV() {
-      let csv = "﻿दिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर
-";
-      window.allEntries.forEach(r => {
-        csv += `"${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"
-`;
+      var csv = "﻿दिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
+      window.allEntries.forEach(function(r) {
+        csv += '"' + r.date + '","' + r.voucherNo + '","' + r.headName + '","' + r.paidTo + '","' + r.paymentDetails + '","' + r.voucherAmount + '","' + r.chequeNo + '","' + r.status + '","' + (r.remark || '') + '","' + (r.enteredBy || '') + '"\n';
       });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `Cheque_Panji_Pamgarh_${new Date().toISOString().slice(0,10)}.csv`;
+      link.download = "Cheque_Panji_Pamgarh_" + new Date().toISOString().slice(0, 10) + ".csv";
       link.click();
     }
 
     function downloadBackup() {
-      const backupData = { exportedAt: new Date().toISOString(), entries: window.allEntries, payees: window.payeeMaster, heads: window.headMaster };
-      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
-      const link = document.createElement("a");
+      var backupData = { exportedAt: new Date().toISOString(), entries: window.allEntries, payees: window.payeeMaster, heads: window.headMaster };
+      var blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+      var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `Backup_Cheque_Panji_${new Date().toISOString().slice(0,10)}.json`;
+      link.download = "Backup_Cheque_Panji_" + new Date().toISOString().slice(0, 10) + ".json";
       link.click();
     }
 
     function restoreBackup(event) {
-      const file = event.target.files[0];
+      var file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = async function(e) {
         try {
-          const data = JSON.parse(e.target.result);
-          if (!confirm(`इस बैकअप फ़ाइल से ${data.entries?.length || 0} रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?`)) return;
+          var data = JSON.parse(e.target.result);
+          if (!confirm("इस बैकअप फ़ाइल से " + (data.entries ? data.entries.length : 0) + " रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?")) return;
           if (window.fbHooks && window.fbHooks.isConnected) {
-            for (const item of (data.entries || [])) {
-              const { id, ...rest } = item;
-              await window.fbHooks.saveEntry("", rest);
+            for (var i = 0; i < (data.entries || []).length; i++) {
+              var item = Object.assign({}, data.entries[i]);
+              delete item.id;
+              await window.fbHooks.saveEntry("", item);
             }
           } else {
             window.allEntries = data.entries || [];
@@ -782,11 +790,13 @@
       reader.readAsText(file);
     }
 
-    const savedUser = sessionStorage.getItem("np_pamgarh_user");
-    if (savedUser) {
-      window.currentUser = JSON.parse(savedUser);
-      showApp(false);
-    }
+    try {
+      var savedUser = sessionStorage.getItem("np_pamgarh_user");
+      if (savedUser) {
+        window.currentUser = JSON.parse(savedUser);
+        showApp(false);
+      }
+    } catch (e) {}
   </script>
 
   <!-- Firebase Live Sync मॉड्यूल -->
