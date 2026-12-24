@@ -30,13 +30,11 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- वेलकम टोस्ट संदेश -->
   <div id="welcomeToast" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl border-b-4 border-emerald-500 flex items-center gap-3">
     <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</span>
     <span id="welcomeToastText" class="font-bold text-base md:text-lg tracking-wide"></span>
   </div>
 
-  <!-- लॉगिन स्क्रीन (छिपी हुई यूज़र आईडी के साथ) -->
   <div id="loginScreen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
       <div class="h-2 bg-gradient-to-r from-orange-500 via-white to-emerald-600"></div>
@@ -79,16 +77,13 @@
     </div>
   </div>
 
-  <!-- मुख्य एप्लीकेशन -->
   <div id="appContainer" class="max-w-[1680px] w-[97%] mx-auto py-4 hidden print-container">
 
-    <!-- प्रिंट के लिए विशेष हेडर -->
     <div class="print-header-only">
       <h1 style="font-size: 20px; font-weight: 800; margin: 0;">कार्यालय नगर पंचायत पामगढ़, जिला जांजगीर-चांपा (छ.ग.)</h1>
       <h2 style="font-size: 16px; font-weight: 700; margin: 4px 0 0 0;">चेक पंजी (Cheque Register)</h2>
     </div>
 
-    <!-- स्लिम और आधुनिक टॉप नेविगेशन हेडर -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5 mb-5 flex flex-wrap items-center justify-between gap-4 no-print border-t-4 border-t-blue-700">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white flex items-center justify-center shadow-md shrink-0">
@@ -116,7 +111,6 @@
       </div>
     </div>
 
-    <!-- सारांश डैशबोर्ड कार्ड्स -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5 no-print">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 flex items-center justify-between">
         <div>
@@ -151,7 +145,6 @@
       </div>
     </div>
 
-    <!-- स्लिम कंट्रोल और नेविगेशन बार -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="switchTab('register')" id="tabBtnRegister" class="px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition">
@@ -185,9 +178,7 @@
       </div>
     </div>
 
-    <!-- टैब 1: मुख्य चेक पंजी -->
     <div id="tabRegister">
-      <!-- फ़िल्टर बार -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 no-print">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
@@ -224,7 +215,6 @@
         </div>
       </div>
 
-      <!-- चेक पंजी तालिका -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm md:text-base">
@@ -258,7 +248,6 @@
         </div>
       </div>
 
-      <!-- प्रिंट हस्ताक्षर -->
       <div class="print-signatures">
         <div class="text-center">
           <p>लेखापाल</p>
@@ -271,7 +260,6 @@
       </div>
     </div>
 
-    <!-- टैब 2: भुगतान मास्टर -->
     <div id="tabPayeeMaster" class="hidden no-print">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-2xl mx-auto">
         <h3 class="text-lg font-extrabold text-slate-800 mb-4">भुगतान प्राप्तकर्ता (Payee) मास्टर डेटा</h3>
@@ -283,7 +271,6 @@
       </div>
     </div>
 
-    <!-- टैब 3: मद मास्टर -->
     <div id="tabHeadMaster" class="hidden no-print">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-2xl mx-auto">
         <h3 class="text-lg font-extrabold text-slate-800 mb-4">मद का नाम (Head of Account) मास्टर डेटा</h3>
@@ -297,7 +284,6 @@
 
   </div>
 
-  <!-- पॉपअप मोडल: नई चेक एंट्री / एडिट फॉर्म -->
   <div id="entryModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
       <div class="bg-gradient-to-r from-blue-800 to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
@@ -383,7 +369,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // 1. तीनों पीसी पर लाइव सिंक के लिए अपना FIREBASE CONFIG यहाँ पेस्ट करें:
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
       authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -393,7 +378,6 @@
       appId: "YOUR_APP_ID"
     };
 
-    // 2. कार्यालय के कर्मचारियों की यूज़र आईडी और पासवर्ड
     const OFFICE_USERS = {
       "admin": {
         pass: "pamgarh@123",
