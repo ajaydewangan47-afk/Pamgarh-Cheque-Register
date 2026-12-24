@@ -6,45 +6,45 @@
   <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&family=Yatra+One&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Hind', 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef3c7 100%);
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 45%, #fef3c7 100%);
       background-attachment: fixed;
       color: #1e293b;
-      line-height: 1.55;
+      line-height: 1.45;
       min-height: 100vh;
     }
     .hidden { display: none !important; }
-    .container { max-width: 1320px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 1340px; margin: 0 auto; padding: 14px 18px; }
 
     /* Toast */
     .welcome-toast {
       position: fixed;
-      top: 22px;
+      top: 18px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 1000;
-      background: linear-gradient(90deg, #1e3a8a, #0d9488);
+      background: linear-gradient(90deg, #0f172a, #0f766e);
       color: #ffffff;
-      padding: 14px 28px;
+      padding: 11px 24px;
       border-radius: 50px;
-      box-shadow: 0 12px 30px rgba(13, 148, 136, 0.35);
-      border: 2px solid #fde047;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      border: 2px solid #f59e0b;
       font-weight: 700;
-      font-size: 17px;
+      font-size: 15px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    /* Login Overlay - Vibrant Colorful Official Style */
+    /* Login Overlay */
     .login-overlay {
       position: fixed;
       inset: 0;
-      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 50%, #b45309 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -54,43 +54,41 @@
     }
     .login-box {
       background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
-      max-width: 440px;
+      border-radius: 18px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      max-width: 420px;
       width: 100%;
       overflow: hidden;
-      border-top: 6px solid #f59e0b;
+      border-top: 5px solid #f59e0b;
     }
     .login-icon-header {
-      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
-      padding: 24px 20px 16px 20px;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      padding: 20px 20px 14px 20px;
       text-align: center;
-      border-bottom: 2px dashed #cbd5e1;
+      border-bottom: 1px solid #e2e8f0;
     }
     .gov-emblem-circle {
-      width: 82px;
-      height: 82px;
-      margin: 0 auto 12px auto;
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 10px auto;
       border-radius: 50%;
       background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.3);
-      border: 3px solid #fbbf24;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.28);
+      border: 2.5px solid #fbbf24;
     }
-    .login-body {
-      padding: 22px 28px 28px 28px;
-    }
+    .login-body { padding: 20px 26px 26px 26px; }
     .office-title-bold {
-      font-size: 24px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: 800;
       color: #1e3a8a;
       text-align: center;
-      line-height: 1.3;
+      line-height: 1.25;
     }
     .office-subtitle-bold {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #c2410c;
       text-align: center;
@@ -98,53 +96,53 @@
     }
     .portal-tag {
       text-align: center;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: #0f766e;
       background-color: #ccfbf1;
       border: 1px solid #5eead4;
       border-radius: 20px;
-      padding: 4px 14px;
-      margin: 10px auto 6px auto;
+      padding: 3px 12px;
+      margin-top: 8px;
       display: inline-block;
     }
 
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select {
       width: 100%;
-      padding: 10px 13px;
+      padding: 8px 12px;
       border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
+      border-radius: 8px;
+      font-size: 14px;
       background-color: #ffffff;
-      font-family: 'Hind', 'Poppins', sans-serif;
+      font-family: inherit;
       color: #0f172a;
       transition: all 0.2s;
     }
     input:focus, select:focus {
       outline: none;
       border-color: #0d9488;
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
     }
 
     /* Buttons */
     .btn {
-      padding: 10px 18px;
+      padding: 8px 16px;
       border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-family: 'Hind', 'Poppins', sans-serif;
+      font-family: inherit;
       transition: transform 0.1s, box-shadow 0.15s;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #ffffff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
     .btn-primary:hover { background: linear-gradient(135deg, #1e40af, #1d4ed8); }
     .btn-secondary { background-color: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .btn-secondary:hover { background-color: #e2e8f0; }
@@ -152,139 +150,164 @@
     .btn-dark { background: linear-gradient(135deg, #334155, #1e293b); color: #ffffff; }
     .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); color: #ffffff; }
     .btn-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #ffffff; }
-    .btn-danger-sm { background-color: #fee2e2; color: #b91c1c; padding: 6px 14px; font-size: 13px; border: 1px solid #fca5a5; border-radius: 8px; }
+    .btn-danger-sm { background-color: #fee2e2; color: #b91c1c; padding: 5px 12px; font-size: 12px; border: 1px solid #fca5a5; border-radius: 7px; }
     .btn-danger-sm:hover { background-color: #fecaca; }
-    .btn-sm { padding: 7px 14px; font-size: 13px; }
-    .btn-full { width: 100%; padding: 12px; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn-full { width: 100%; padding: 11px; }
 
-    /* Cards & Colorful Header */
-    .card {
-      background: #ffffff;
-      border-radius: 16px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
-      padding: 20px;
-      margin-bottom: 18px;
-    }
+    /* COMPACT & SLEEK HEADER BANNER */
     .header-card {
-      text-align: center;
-      position: relative;
-      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 50%, #fefce8 100%);
-      border-top: 6px solid #1d4ed8;
-      border-bottom: 5px solid #f59e0b;
-    }
-    .top-bar {
+      background: linear-gradient(120deg, #ffffff 0%, #eff6ff 55%, #fefce8 100%);
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #1d4ed8;
+      border-bottom: 4px solid #f59e0b;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      padding: 12px 18px;
+      margin-bottom: 14px;
       display: flex;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon-sm {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+      border: 2px solid #fbbf24;
+      flex-shrink: 0;
+    }
+    .header-titles h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.2;
+    }
+    .header-titles .sub-loc {
+      font-size: 13.5px;
+      color: #c2410c;
+      font-weight: 700;
+    }
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title-pill {
+      background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 100%);
+      border: 1.5px solid #fbbf24;
+      padding: 5px 22px;
+      border-radius: 25px;
+      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.2);
+    }
+    .title-pill h2 { font-size: 16px; font-weight: 800; color: #ffffff; letter-spacing: 0.4px; }
+    .welcome-banner {
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+    .header-right {
+      display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
       flex-wrap: wrap;
     }
     .badge-sync {
-      font-size: 12px;
-      padding: 4px 12px;
-      border-radius: 999px;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 20px;
       background-color: #e0f2fe;
       color: #0369a1;
-      font-weight: 600;
+      font-weight: 700;
       border: 1px solid #7dd3fc;
     }
     .badge-sync.live { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
     .badge-sync.err { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 
-    .header-card h1 {
-      font-size: 30px;
-      font-weight: 700;
-      color: #1e3a8a;
-      letter-spacing: 0.3px;
-    }
-    .header-card .sub-loc {
-      font-size: 18px;
-      color: #c2410c;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .title-pill {
-      display: inline-block;
-      margin-top: 10px;
-      background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 100%);
-      border: 2px solid #fbbf24;
-      padding: 6px 32px;
-      border-radius: 30px;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
-    }
-    .title-pill h2 { font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: 0.5px; }
-    .welcome-banner {
-      display: inline-block;
-      margin-top: 12px;
-      background: linear-gradient(90deg, #fef3c7, #fde68a);
-      border: 1.5px solid #f59e0b;
-      color: #78350f;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 5px 20px;
-      border-radius: 20px;
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      padding: 16px 18px;
+      margin-bottom: 14px;
     }
 
-    /* Colorful Stats Grid */
+    /* Compact Colorful Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .stat-card {
-      padding: 18px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      padding: 13px 16px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
       color: #ffffff;
     }
     .stat-card.blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
     .stat-card.purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
     .stat-card.green { background: linear-gradient(135deg, #047857, #10b981); }
     .stat-card.amber { background: linear-gradient(135deg, #c2410c, #f97316); }
-    .stat-label { font-size: 13px; opacity: 0.92; font-weight: 600; }
-    .stat-value { font-size: 24px; font-weight: 700; margin-top: 4px; color: #ffffff; }
-    .stat-card.amber .stat-value { font-size: 20px; }
+    .stat-label { font-size: 12px; opacity: 0.92; font-weight: 600; }
+    .stat-value { font-size: 20px; font-weight: 800; margin-top: 2px; color: #ffffff; }
+    .stat-card.amber .stat-value { font-size: 18px; }
 
     /* Tabs */
-    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
-      padding: 10px 22px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 15px;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
       cursor: pointer;
       border: 1.5px solid #cbd5e1;
       background: #ffffff;
       color: #334155;
-      font-family: 'Hind', 'Poppins', sans-serif;
+      font-family: inherit;
       transition: all 0.2s;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, #1e3a8a, #0d9488);
       color: #ffffff;
       border-color: #0d9488;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.22);
     }
 
     /* Form Grid */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
     }
     .form-grid .span-2 { grid-column: span 2; }
     .section-title {
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       color: #1e3a8a;
-      margin-bottom: 16px;
-      padding-bottom: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
       border-bottom: 2px solid #e0f2fe;
     }
-    .form-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .form-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
 
     /* Filter Bar */
     .filter-card {
@@ -293,81 +316,89 @@
     }
     .filter-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
       align-items: end;
     }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid #ccfbf1;
     }
 
     /* Table */
-    .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 14px; border: 1.5px solid #cbd5e1; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }
+    .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 12px; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 12px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }
     thead th {
       background: linear-gradient(90deg, #1e3a8a, #0f766e);
       color: #ffffff;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
+      font-size: 13px;
     }
     tbody tr:nth-child(even) { background-color: #f8fafc; }
     tbody tr:hover { background-color: #e0f2fe; }
-    tfoot td { background-color: #fef3c7; font-weight: 700; border-top: 2px solid #f59e0b; color: #78350f; }
+    tfoot td { background-color: #fef3c7; font-weight: 800; border-top: 2px solid #f59e0b; color: #78350f; }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
     .nowrap { white-space: nowrap; }
-    .mono { font-family: 'Poppins', monospace; font-size: 13px; font-weight: 600; }
+    .mono { font-family: 'Plus Jakarta Sans', monospace; font-size: 13px; font-weight: 700; }
 
     .status-pill {
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       display: inline-block;
     }
     .status-cleared { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .status-pending { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
 
-    .link-btn { background: none; border: none; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: underline; font-family: 'Hind', sans-serif; }
+    .link-btn { background: none; border: none; cursor: pointer; font-weight: 700; font-size: 12.5px; text-decoration: underline; font-family: inherit; }
     .link-edit { color: #1d4ed8; margin-right: 8px; }
     .link-del { color: #dc2626; }
 
     /* Master List */
     .master-box { max-width: 640px; margin: 0 auto; }
-    .master-input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .master-input-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .master-list { list-style: none; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
     .master-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-bottom: 1px solid #e2e8f0;
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 600;
     }
     .master-list li:last-child { border-bottom: none; }
 
     .print-signatures { display: none; }
-    .error-msg { color: #dc2626; font-size: 14px; font-weight: 600; text-align: center; margin-top: 12px; }
+    .error-msg { color: #dc2626; font-size: 13px; font-weight: 700; text-align: center; margin-top: 10px; }
+
+    @media (max-width: 768px) {
+      .header-card { flex-direction: column; text-align: center; justify-content: center; }
+      .header-left { flex-direction: column; }
+      .header-center, .header-right { justify-content: center; }
+      .form-grid .span-2 { grid-column: span 1; }
+    }
 
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; }
       .container { max-width: 100% !important; padding: 0 !important; }
-      .card, .table-wrap { box-shadow: none !important; border: none !important; padding: 6px 0 !important; }
-      .header-card { background: #ffffff !important; border-top: none !important; border-bottom: 2px solid #000000 !important; margin-bottom: 10px !important; }
-      .gov-emblem-circle { width: 54px !important; height: 54px !important; background: #ffffff !important; border: 1.5px solid #000 !important; box-shadow: none !important; }
-      .gov-emblem-circle svg { stroke: #000000 !important; width: 30px !important; height: 30px !important; }
-      .header-card h1 { color: #000000 !important; font-size: 22px !important; }
-      .header-card .sub-loc { color: #000000 !important; font-size: 14px !important; }
+      .card, .table-wrap { box-shadow: none !important; border: none !important; padding: 4px 0 !important; }
+      .header-card { background: #ffffff !important; border-top: none !important; border-bottom: 2px solid #000000 !important; margin-bottom: 10px !important; justify-content: center !important; }
+      .header-icon-sm { background: #ffffff !important; border: 1.5px solid #000 !important; box-shadow: none !important; }
+      .header-icon-sm svg { stroke: #000000 !important; }
+      .header-titles h1 { color: #000000 !important; font-size: 20px !important; }
+      .header-titles .sub-loc { color: #000000 !important; font-size: 13px !important; }
       .title-pill { background: #ffffff !important; border: 1.5px solid #000000 !important; box-shadow: none !important; }
-      .title-pill h2 { color: #000000 !important; font-size: 15px !important; }
+      .title-pill h2 { color: #000000 !important; font-size: 14px !important; }
       table { font-size: 11px !important; }
       th, td { border: 1px solid #000000 !important; padding: 5px 6px !important; color: #000000 !important; }
       thead th { background: #e5e7eb !important; color: #000000 !important; -webkit-print-color-adjust: exact; }
@@ -391,19 +422,17 @@
     <span id="welcomeToastText"></span>
   </div>
 
-  <!-- लॉगिन स्क्रीन (आइकन के साथ) -->
+  <!-- लॉगिन स्क्रीन -->
   <div id="loginScreen" class="login-overlay">
     <div class="login-box">
       <div class="login-icon-header">
         <div class="gov-emblem-circle">
-          <!-- आधिकारिक नगर पंचायत / कार्यालय भवन आइकन -->
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 21h18"/>
             <path d="M5 21V7l7-4 7 4v14"/>
             <path d="M9 21v-6h6v6"/>
             <path d="M9 10h.01"/>
             <path d="M15 10h.01"/>
-            <path d="M12 3v2"/>
           </svg>
         </div>
         <h2 class="office-title-bold">कार्यालय नगर पंचायत पामगढ़</h2>
@@ -433,33 +462,34 @@
   <!-- मुख्य एप्लीकेशन -->
   <div id="appContainer" class="container hidden">
     
-    <!-- रंगीन आधिकारिक हेडर (आइकन के साथ) -->
-    <div class="card header-card">
-      <div class="top-bar no-print">
+    <!-- कॉम्पैक्ट और आकर्षक आधिकारिक हेडर -->
+    <div class="header-card">
+      <div class="header-left">
+        <div class="header-icon-sm">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 10h.01"/>
+            <path d="M15 10h.01"/>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <h1>कार्यालय नगर पंचायत पामगढ़</h1>
+          <div class="sub-loc">जिला जांजगीर-चांपा (छ.ग.)</div>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="title-pill">
+          <h2>चेक पंजी</h2>
+        </div>
+        <span id="welcomeHeaderBanner" class="welcome-banner no-print"></span>
+      </div>
+
+      <div class="header-right no-print">
         <span id="syncStatus" class="badge-sync">लोकल ऑटो-सेव चालू</span>
         <button onclick="logout()" class="btn btn-danger-sm">लॉगआउट</button>
-      </div>
-
-      <div class="gov-emblem-circle">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 21h18"/>
-          <path d="M5 21V7l7-4 7 4v14"/>
-          <path d="M9 21v-6h6v6"/>
-          <path d="M9 10h.01"/>
-          <path d="M15 10h.01"/>
-          <path d="M12 3v2"/>
-        </svg>
-      </div>
-
-      <h1>कार्यालय नगर पंचायत पामगढ़</h1>
-      <div class="sub-loc">जिला जांजगीर-चांपा (छ.ग.)</div>
-      
-      <div class="title-pill">
-        <h2>चेक पंजी</h2>
-      </div>
-
-      <div class="no-print">
-        <span id="welcomeHeaderBanner" class="welcome-banner"></span>
       </div>
     </div>
 
@@ -557,7 +587,7 @@
         </form>
       </div>
 
-      <!-- फ़िल्टर और एक्सपोर्ट बार (मद फ़िल्टर सहित) -->
+      <!-- फ़िल्टर और एक्सपोर्ट बार -->
       <div class="card filter-card no-print">
         <div class="filter-grid">
           <div class="form-group">
@@ -622,7 +652,7 @@
           </thead>
           <tbody id="ledgerTableBody">
             <tr>
-              <td colspan="11" class="text-center" style="padding:24px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td>
+              <td colspan="11" class="text-center" style="padding:22px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td>
             </tr>
           </tbody>
           <tfoot>
@@ -829,7 +859,6 @@
       paidSel.innerHTML = '<option value="">-- नाम चुनें --</option>' + 
         payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
 
-      // मद फ़िल्टर में मास्टर डेटा के साथ-साथ पुरानी एंट्री के मद भी शामिल करें
       const allHeadNames = new Set(headMaster.map(h => h.name));
       allEntries.forEach(e => { if (e.headName) allHeadNames.add(e.headName); });
       const sortedHeads = Array.from(allHeadNames).sort((a, b) => a.localeCompare(b));
@@ -1006,7 +1035,7 @@
       let filteredTotal = 0;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="padding:24px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="padding:22px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td></tr>';
         document.getElementById("tableTotalAmount").textContent = "0.00";
         return;
       }
