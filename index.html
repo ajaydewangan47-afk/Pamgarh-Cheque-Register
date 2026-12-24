@@ -4,1244 +4,1162 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #1e40af;
-      --primary-light: #3b82f6;
-      --primary-soft: #eff6ff;
-      --secondary: #0f766e;
-      --accent: #d97706;
-      --bg-main: #f1f5f9;
-      --surface: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warning: #b45309;
-      --warning-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', 'Nirmala UI', 'Mangal', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #dbeafe 0%, #f1f5f9 48%, #fef3c7 100%);
+      background-attachment: fixed;
+      color: #0f172a;
       line-height: 1.5;
       min-height: 100vh;
+      font-size: 16px;
+    }
+    .hidden { display: none !important; }
+    .container {
+      width: 97%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 18px 16px;
     }
 
-    /* ================= LOGIN SCREEN ================= */
-    #loginScreen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
-      padding: 20px;
-    }
-    .login-card {
-      background: rgba(255, 255, 255, 0.98);
-      width: 100%;
-      max-width: 420px;
-      border-radius: 20px;
-      padding: 36px 32px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-      border-top: 5px solid var(--accent);
-      text-align: center;
-    }
-    .login-emblem {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 16px;
-      background: linear-gradient(135deg, #1e40af, #0284c7);
-      color: #fff;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      box-shadow: 0 10px 20px rgba(30, 64, 175, 0.25);
-    }
-    .login-card h1 { font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
-    .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; font-weight: 500; }
-    .login-group { text-align: left; margin-bottom: 16px; }
-    .login-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .login-input-wrap { position: relative; }
-    .login-input-wrap span.icon-left {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #64748b;
-      font-size: 15px;
-      pointer-events: none;
-    }
-    .login-input-wrap input {
-      width: 100%;
-      padding: 12px 42px 12px 40px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: 0.2s;
-    }
-    .login-input-wrap input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
-    .toggle-pass {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 15px;
-      color: #64748b;
-    }
-    .btn-login {
-      width: 100%;
-      padding: 13px;
-      background: linear-gradient(135deg, #1e40af, #2563eb);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-      transition: 0.2s;
-      font-family: inherit;
-    }
-    .btn-login:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(37, 99, 235, 0.3); }
-    .login-error { color: var(--danger); font-size: 13px; margin-top: 12px; display: none; font-weight: 600; background: #fef2f2; padding: 8px; border-radius: 8px; border: 1px solid #fecaca; }
-
-    /* ================= MAIN APP HEADER ================= */
-    #appContainer { display: none; }
-    .top-header {
-      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
-      color: #fff;
-      padding: 14px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-      border-bottom: 3px solid #f59e0b;
-    }
-    .brand-area { display: flex; align-items: center; gap: 14px; }
-    .brand-icon {
-      width: 48px;
-      height: 48px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-    }
-    .brand-title h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.2px; color: #ffffff; }
-    .brand-title span { font-size: 12.5px; color: #cbd5e1; display: block; }
-
-    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .welcome-pill {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .sync-badge {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      background: rgba(16, 185, 129, 0.18);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .sync-badge.offline {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .btn-logout {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fecaca;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      padding: 6px 13px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-      font-family: inherit;
-    }
-    .btn-logout:hover { background: #dc2626; color: #fff; }
-
-    /* ================= CONTAINER & ACTION BAR ================= */
-    .main-wrap { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
-
-    .control-bar {
-      background: var(--surface);
-      padding: 10px 16px;
-      border-radius: 14px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 9px 16px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 700;
-      border-radius: 9px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      transition: 0.2s;
-      font-family: inherit;
-    }
-    .tab-btn:hover { background: #f1f5f9; color: var(--text-main); }
-    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
-
-    .action-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #334155;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.18s;
-      font-family: inherit;
-    }
-    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
-    .btn-primary-add {
-      background: linear-gradient(135deg, #1e40af, #2563eb);
-      color: #fff;
-      border: none;
-      padding: 9px 18px;
-      font-size: 13.5px;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    }
-    .btn-primary-add:hover { background: linear-gradient(135deg, #1d4ed8, #3b82f6); transform: translateY(-1px); }
-    .btn-excel { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
-    .btn-excel:hover { background: #dcfce7; }
-    .btn-print { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
-    .btn-print:hover { background: #dbeafe; }
-
-    /* ================= SUMMARY CARDS ================= */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .stat-card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: 0.2s;
-    }
-    .stat-card:hover { transform: translateY(-2px); }
-    .stat-card.total-amt { border-top-color: #2563eb; }
-    .stat-card.cleared-amt { border-top-color: #16a34a; }
-    .stat-card.pending-amt { border-top-color: #d97706; }
-    .stat-card.count-card { border-top-color: #0f766e; }
-
-    .stat-info span { font-size: 12.5px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
-    .stat-info h3 { font-size: 22px; font-weight: 800; color: var(--text-main); }
-    .stat-info small { font-size: 11.5px; color: var(--text-muted); }
-    .stat-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-    .total-amt .stat-icon { background: #eff6ff; color: #2563eb; }
-    .cleared-amt .stat-icon { background: #dcfce7; color: #16a34a; }
-    .pending-amt .stat-icon { background: #fef3c7; color: #d97706; }
-    .count-card .stat-icon { background: #ccfbf1; color: #0f766e; }
-
-    /* ================= FILTER BAR ================= */
-    .filter-panel {
-      background: var(--surface);
-      padding: 14px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 18px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-    .filter-item label { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
-    .filter-item input, .filter-item select {
-      width: 100%;
-      padding: 8px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: inherit;
-      background: #f8fafc;
-    }
-    .filter-item input:focus, .filter-item select:focus { outline: none; border-color: var(--primary); background: #fff; }
-
-    /* ================= TABLE DESIGN ================= */
-    .table-card {
-      background: var(--surface);
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .table-responsive { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    thead { background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
-    th {
-      padding: 13px 12px;
-      text-align: left;
-      font-weight: 700;
-      color: #334155;
-      font-size: 12.5px;
-      white-space: nowrap;
-    }
-    td { padding: 12px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    tbody tr { transition: background-color 0.15s; }
-    tbody tr:hover { background-color: #f0f7ff; }
-
-    .badge-head {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #eef2ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
-    }
-    .badge-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .status-cleared { background: var(--success-bg); color: var(--success); }
-    .status-pending { background: var(--warning-bg); color: var(--warning); }
-    .cheque-pill {
-      font-family: Consolas, monospace;
-      font-weight: 700;
-      background: #f1f5f9;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
-    }
-    .amt-cell { font-weight: 700; text-align: right; color: #0f172a; white-space: nowrap; }
-    .row-actions { display: flex; gap: 6px; justify-content: center; }
-    .icon-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid #e2e8f0;
-      background: #fff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: 0.15s;
-      font-size: 14px;
-    }
-    .icon-btn.edit { color: #2563eb; }
-    .icon-btn.edit:hover { background: #eff6ff; border-color: #93c5fd; }
-    .icon-btn.del { color: #dc2626; }
-    .icon-btn.del:hover { background: #fef2f2; border-color: #fca5a5; }
-
-    /* ================= MODAL POPUP ================= */
-    .modal-overlay {
+    /* Toast */
+    .welcome-toast {
       position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 1000;
-    }
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 720px;
-      border-radius: 18px;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      animation: popIn 0.2s ease-out;
-    }
-    @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-    .modal-header {
-      background: linear-gradient(90deg, #1e3a8a, #2563eb);
-      color: #fff;
-      padding: 16px 22px;
+      background: linear-gradient(90deg, #0f172a, #0f766e);
+      color: #ffffff;
+      padding: 14px 30px;
+      border-radius: 50px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      border: 2px solid #f59e0b;
+      font-weight: 700;
+      font-size: 17px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-    }
-    .modal-header h2 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .modal-close { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; opacity: 0.85; }
-    .modal-close:hover { opacity: 1; }
-    .modal-body { padding: 22px; max-height: 82vh; overflow-y: auto; }
-
-    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .form-group { display: flex; flex-direction: column; }
-    .form-group.full { grid-column: span 2; }
-    .form-group label { font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    .form-group input, .form-group select, .form-group textarea {
-      padding: 9px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 9px;
-      font-size: 13.5px;
-      font-family: inherit;
-    }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .dup-warning {
-      grid-column: span 2;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: none;
-    }
-    .modal-footer {
-      padding: 14px 22px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: flex-end;
       gap: 10px;
     }
 
-    /* ================= MASTER TABS ================= */
-    .master-panel {
-      background: #fff;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
-      display: none;
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+      overflow-y: auto;
     }
-    .master-add-row { display: flex; gap: 10px; margin-bottom: 18px; max-width: 550px; }
-    .master-add-row input { flex: 1; padding: 9px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-family: inherit; }
-    .master-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-    .master-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+    .login-box {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.45);
+      max-width: 460px;
+      width: 100%;
+      overflow: hidden;
+      border-top: 6px solid #f59e0b;
+    }
+    .login-icon-header {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      padding: 24px 22px 16px 22px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .gov-emblem-circle {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.3);
+      border: 3px solid #fbbf24;
+    }
+    .login-body { padding: 24px 30px 30px 30px; }
+    .office-title-bold {
+      font-size: 24px;
+      font-weight: 800;
+      color: #1e3a8a;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .office-subtitle-bold {
+      font-size: 16px;
+      font-weight: 700;
+      color: #c2410c;
+      text-align: center;
+      margin-top: 3px;
+    }
+    .portal-tag {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f766e;
+      background-color: #ccfbf1;
+      border: 1px solid #5eead4;
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
       padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
       border-radius: 10px;
+      font-size: 15.5px;
+      background-color: #ffffff;
+      font-family: inherit;
+      color: #0f172a;
+      transition: all 0.2s;
+      min-height: 44px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      transition: transform 0.1s, box-shadow 0.15s;
+      min-height: 42px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
+    .btn-primary:hover { background: linear-gradient(135deg, #1e40af, #1d4ed8); }
+    .btn-secondary { background-color: #f1f5f9; color: #1e293b; border: 1.5px solid #cbd5e1; }
+    .btn-secondary:hover { background-color: #e2e8f0; }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22); }
+    .btn-dark { background: linear-gradient(135deg, #334155, #1e293b); color: #ffffff; box-shadow: 0 3px 10px rgba(30, 41, 59, 0.22); }
+    .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); color: #ffffff; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.22); }
+    .btn-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #ffffff; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22); }
+    .btn-danger-sm {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 14px;
+      font-size: 13.5px;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      min-height: 36px;
+    }
+    .btn-danger-sm:hover { background-color: #fecaca; }
+    .btn-sm { padding: 8px 16px; font-size: 14px; min-height: 38px; }
+    .btn-full { width: 100%; padding: 12px; }
+
+    /* SLEEK & WELL-PROPORTIONED HEADER BANNER */
+    .header-card {
+      background: linear-gradient(120deg, #ffffff 0%, #eff6ff 55%, #fefce8 100%);
+      border-radius: 16px;
+      border: 1.5px solid #cbd5e1;
+      border-top: 5px solid #1d4ed8;
+      border-bottom: 4px solid #f59e0b;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      padding: 15px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-icon-sm {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 12px rgba(13, 148, 136, 0.28);
+      border: 2.5px solid #fbbf24;
+      flex-shrink: 0;
+    }
+    .header-titles h1 {
+      font-size: 25px;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.2;
+    }
+    .header-titles .sub-loc {
+      font-size: 15.5px;
+      color: #c2410c;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-pill {
+      background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 100%);
+      border: 2px solid #fbbf24;
+      padding: 6px 26px;
+      border-radius: 30px;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.22);
+    }
+    .title-pill h2 { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.4px; }
+    .welcome-banner {
+      background: linear-gradient(90deg, #fef3c7, #fde68a);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 20px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-sync {
+      font-size: 13px;
+      padding: 5px 13px;
+      border-radius: 20px;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      border: 1px solid #7dd3fc;
+    }
+    .badge-sync.live { background-color: #dcfce7; color: #15803d; border-color: #86efac; }
+    .badge-sync.err { background-color: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.06);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    /* Bold & Readable Colorful Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      padding: 16px 20px;
+      border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.08);
+      color: #ffffff;
+    }
+    .stat-card.blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .stat-card.purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+    .stat-card.green { background: linear-gradient(135deg, #047857, #10b981); }
+    .stat-card.amber { background: linear-gradient(135deg, #c2410c, #f97316); }
+    .stat-label { font-size: 14px; opacity: 0.95; font-weight: 600; }
+    .stat-value { font-size: 25px; font-weight: 800; margin-top: 4px; color: #ffffff; }
+    .stat-card.amber .stat-value { font-size: 22px; }
+
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 22px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1e3a8a, #0d9488);
+      color: #ffffff;
+      border-color: #0d9488;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .form-grid .span-2 { grid-column: span 2; }
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e0f2fe;
+    }
+    .form-actions { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Filter Bar */
+    .filter-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1.5px solid #5eead4;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ccfbf1;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; background: #ffffff; border-radius: 14px; border: 1.5px solid #cbd5e1; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }
+    thead th {
+      background: linear-gradient(90deg, #1e3a8a, #0f766e);
+      color: #ffffff;
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 14.5px;
+    }
+    tbody tr:nth-child(even) { background-color: #f8fafc; }
+    tbody tr:hover { background-color: #e0f2fe; }
+    tfoot td { background-color: #fef3c7; font-weight: 800; border-top: 2px solid #f59e0b; color: #78350f; font-size: 15.5px; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .nowrap { white-space: nowrap; }
+    .mono { font-family: 'Plus Jakarta Sans', monospace; font-size: 14.5px; font-weight: 700; }
+
+    .status-pill {
+      padding: 3px 11px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .status-cleared { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-pending { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
+    .link-btn { background: none; border: none; cursor: pointer; font-weight: 700; font-size: 13.5px; text-decoration: underline; font-family: inherit; }
+    .link-edit { color: #1d4ed8; margin-right: 10px; }
+    .link-del { color: #dc2626; }
+
+    /* Master List */
+    .master-box { max-width: 720px; margin: 0 auto; }
+    .master-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .master-list { list-style: none; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+    .master-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 11px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 15px;
       font-weight: 600;
-      font-size: 13.5px;
+    }
+    .master-list li:last-child { border-bottom: none; }
+
+    .print-signatures { display: none; }
+    .error-msg { color: #dc2626; font-size: 14px; font-weight: 700; text-align: center; margin-top: 12px; }
+
+    @media (max-width: 768px) {
+      .container { width: 100%; padding: 12px; }
+      .header-card { flex-direction: column; text-align: center; justify-content: center; }
+      .header-left { flex-direction: column; }
+      .header-center, .header-right { justify-content: center; }
+      .form-grid .span-2 { grid-column: span 1; }
     }
 
-    /* ================= PRINT STYLES ================= */
-    .print-header, .print-signatures { display: none; }
     @media print {
-      body { background: #fff; }
-      .top-header, .control-bar, .summary-grid, .filter-panel, .no-print, #loginScreen { display: none !important; }
-      #appContainer { display: block !important; }
-      .main-wrap { padding: 0; max-width: 100%; }
-      .table-card { box-shadow: none; border: none; }
-      .print-header { display: block; text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 10px; }
-      .print-header h1 { font-size: 20px; font-weight: 800; }
-      .print-header p { font-size: 13px; }
-      table { font-size: 11px; border: 1px solid #000; }
-      th, td { border: 1px solid #000; padding: 6px; color: #000; }
-      thead { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .badge-head, .cheque-pill, .badge-status { border: none; background: none; padding: 0; color: #000; }
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; font-size: 12px !important; }
+      .container { width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+      .card, .table-wrap { box-shadow: none !important; border: none !important; padding: 4px 0 !important; }
+      .header-card { background: #ffffff !important; border-top: none !important; border-bottom: 2px solid #000000 !important; margin-bottom: 10px !important; justify-content: center !important; }
+      .header-icon-sm { background: #ffffff !important; border: 1.5px solid #000 !important; box-shadow: none !important; }
+      .header-icon-sm svg { stroke: #000000 !important; }
+      .header-titles h1 { color: #000000 !important; font-size: 20px !important; }
+      .header-titles .sub-loc { color: #000000 !important; font-size: 13px !important; }
+      .title-pill { background: #ffffff !important; border: 1.5px solid #000000 !important; box-shadow: none !important; }
+      .title-pill h2 { color: #000000 !important; font-size: 14px !important; }
+      table { font-size: 11px !important; }
+      th, td { border: 1px solid #000000 !important; padding: 5px 6px !important; color: #000000 !important; }
+      thead th { background: #e5e7eb !important; color: #000000 !important; -webkit-print-color-adjust: exact; }
+      tfoot td { background: #f3f4f6 !important; color: #000000 !important; }
       .print-signatures {
-        display: flex;
+        display: flex !important;
         justify-content: space-between;
-        margin-top: 55px;
+        margin-top: 60px;
         padding: 0 30px;
         font-weight: 700;
-        font-size: 13px;
+        text-align: center;
       }
-    }
-
-    @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .form-group.full, .dup-warning { grid-column: span 1; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= LOGIN SCREEN ================= -->
-  <div id="loginScreen">
-    <div class="login-card">
-      <div class="login-emblem">🏛️</div>
-      <h1>कार्यालय नगर पंचायत पामगढ़</h1>
-      <p>जिला जांजगीर चांपा (छ.ग.) • डिजिटल चेक पंजी पोर्टल</p>
-      <div class="login-group">
-        <label for="loginUser">यूज़र आईडी (User ID)</label>
-        <div class="login-input-wrap">
-          <span class="icon-left">👤</span>
-          <input type="text" id="loginUser" onkeydown="if(event.key==='Enter') handleLogin()" />
+  <!-- वेलकम पॉपअप संदेश -->
+  <div id="welcomeToast" class="welcome-toast hidden">
+    <span>🙏</span>
+    <span id="welcomeToastText"></span>
+  </div>
+
+  <!-- लॉगिन स्क्रीन -->
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-box">
+      <div class="login-icon-header">
+        <div class="gov-emblem-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 10h.01"/>
+            <path d="M15 10h.01"/>
+          </svg>
         </div>
+        <h2 class="office-title-bold">कार्यालय नगर पंचायत पामगढ़</h2>
+        <div class="office-subtitle-bold">जिला जांजगीर-चांपा (छ.ग.)</div>
+        <span class="portal-tag">चेक पंजी पोर्टल — अधिकृत लॉगिन</span>
       </div>
-      <div class="login-group">
-        <label for="loginPass">पासवर्ड (Password)</label>
-        <div class="login-input-wrap">
-          <span class="icon-left">🔒</span>
-          <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" />
-          <button type="button" class="toggle-pass" onclick="togglePassView()" title="पासवर्ड देखें">👁️</button>
+
+      <div class="login-body">
+        <div class="form-group">
+          <label>यूज़र आईडी (User ID)</label>
+          <input type="text" id="loginUserId" placeholder="यूज़र आईडी दर्ज करें" autocomplete="off"
+            onkeydown="if(event.key==='Enter') document.getElementById('loginPassword').focus()" />
         </div>
+
+        <div class="form-group">
+          <label>पासवर्ड (Password)</label>
+          <input type="password" id="loginPassword" placeholder="पासवर्ड दर्ज करें"
+            onkeydown="if(event.key==='Enter') checkLogin()" />
+        </div>
+
+        <button onclick="checkLogin()" class="btn btn-primary btn-full">लॉगिन करें (Login)</button>
+        <p id="loginError" class="error-msg hidden">गलत यूज़र आईडी या पासवर्ड! पुनः प्रयास करें।</p>
       </div>
-      <button type="button" class="btn-login" onclick="handleLogin()">पोर्टल में प्रवेश करें →</button>
-      <div class="login-error" id="loginError">गलत यूज़र आईडी या पासवर्ड! कृपया पुनः प्रयास करें।</div>
     </div>
   </div>
 
-  <!-- ================= MAIN APPLICATION ================= -->
-  <div id="appContainer">
-    <header class="top-header">
-      <div class="brand-area">
-        <div class="brand-icon">🏛️</div>
-        <div class="brand-title">
-          <h1>कार्यालय नगर पंचायत पामगढ़ — चेक पंजी</h1>
-          <span>जिला जांजगीर चांपा (छत्तीसगढ़) • लेखा शाखा (Account Section)</span>
+  <!-- मुख्य एप्लीकेशन -->
+  <div id="appContainer" class="container hidden">
+    
+    <!-- कॉम्पैक्ट और आकर्षक आधिकारिक हेडर -->
+    <div class="header-card">
+      <div class="header-left">
+        <div class="header-icon-sm">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 10h.01"/>
+            <path d="M15 10h.01"/>
+          </svg>
+        </div>
+        <div class="header-titles">
+          <h1>कार्यालय नगर पंचायत पामगढ़</h1>
+          <div class="sub-loc">जिला जांजगीर-चांपा (छ.ग.)</div>
         </div>
       </div>
-      <div class="header-right">
-        <div class="welcome-pill" id="welcomeText">👤 Welcome</div>
-        <div class="sync-badge offline" id="syncStatusBadge" onclick="openFirebaseModal()" title="3 कंप्यूटर Cloud Sync सेटिंग">
-          <span>☁️</span> <span id="syncStatusText">Local Mode (Sync सेट करें)</span>
-        </div>
-        <button type="button" class="btn-logout" onclick="logout()">लॉगआउट</button>
-      </div>
-    </header>
 
-    <div class="main-wrap">
-      <!-- Slim Navigation & Control Bar -->
-      <div class="control-bar">
-        <div class="nav-tabs">
-          <button type="button" class="tab-btn active" onclick="switchTab('register', this)">📒 चेक पंजी</button>
-          <button type="button" class="tab-btn" onclick="switchTab('payee', this)">👥 भुगतान मास्टर</button>
-          <button type="button" class="tab-btn" onclick="switchTab('head', this)">🏷️ मद मास्टर</button>
+      <div class="header-center">
+        <div class="title-pill">
+          <h2>चेक पंजी</h2>
         </div>
-        <div class="action-buttons">
-          <button type="button" class="btn btn-primary-add" onclick="openEntryModal()">➕ नई चेक एंट्री जोड़ें</button>
-          <button type="button" class="btn btn-excel" onclick="exportToCSV()">📊 Excel / CSV</button>
-          <button type="button" class="btn btn-print" onclick="window.print()">🖨️ प्रिंट पंजी</button>
-          <button type="button" class="btn" onclick="exportJSON()">💾 बैकअप</button>
-          <label class="btn" style="cursor:pointer;">
-            📂 रिस्टोर
-            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        <span id="welcomeHeaderBanner" class="welcome-banner no-print"></span>
+      </div>
+
+      <div class="header-right no-print">
+        <span id="syncStatus" class="badge-sync">लोकल ऑटो-सेव चालू</span>
+        <button onclick="logout()" class="btn btn-danger-sm">लॉगआउट</button>
+      </div>
+    </div>
+
+    <!-- रंगीन सारांश डैशबोर्ड -->
+    <div class="stats-grid no-print">
+      <div class="stat-card blue">
+        <div class="stat-label">कुल जारी चेक (संख्या)</div>
+        <div id="statTotalCount" class="stat-value">0</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">कुल व्हाउचर राशि</div>
+        <div id="statTotalAmount" class="stat-value">₹ 0.00</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">कुल क्लियर (Cleared) राशि</div>
+        <div id="statClearedAmount" class="stat-value">₹ 0.00</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">लंबित (Pending) चेक / राशि</div>
+        <div id="statPendingInfo" class="stat-value">0 (₹ 0.00)</div>
+      </div>
+    </div>
+
+    <!-- टैब बटन -->
+    <div class="tabs no-print">
+      <button onclick="switchTab('register')" id="tabBtnRegister" class="tab-btn active">चेक पंजी (Register)</button>
+      <button onclick="switchTab('payeeMaster')" id="tabBtnPayeeMaster" class="tab-btn">भुगतान मास्टर (Payee)</button>
+      <button onclick="switchTab('headMaster')" id="tabBtnHeadMaster" class="tab-btn">मद मास्टर (Head of Account)</button>
+    </div>
+
+    <!-- टैब 1: चेक पंजी -->
+    <div id="tabRegister">
+      <div class="card no-print">
+        <h3 id="formTitle" class="section-title">नई चेक एंट्री दर्ज करें</h3>
+        <form id="chequeForm" onsubmit="saveEntry(event)">
+          <input type="hidden" id="editDocId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>दिनांक *</label>
+              <input type="date" id="entryDate" required />
+            </div>
+
+            <div class="form-group">
+              <label>व्हाउचर क्रमांक *</label>
+              <input type="text" id="voucherNo" required placeholder="उदा. 105" />
+            </div>
+
+            <div class="form-group">
+              <label>मद का नाम *</label>
+              <select id="headName" required>
+                <option value="">-- मद चुनें --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>भुगतान जिसे दिया गया *</label>
+              <select id="paidTo" required>
+                <option value="">-- नाम चुनें --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>भुगतान का विवरण *</label>
+              <input type="text" id="paymentDetails" required placeholder="कार्य / सामग्री विवरण" />
+            </div>
+
+            <div class="form-group">
+              <label>व्हाउचर रकम (₹) *</label>
+              <input type="number" step="0.01" id="voucherAmount" required placeholder="0.00" />
+            </div>
+
+            <div class="form-group">
+              <label>चेक क्रमांक *</label>
+              <input type="text" id="chequeNo" required placeholder="उदा. 458921" />
+            </div>
+
+            <div class="form-group">
+              <label>चेक स्टेटस *</label>
+              <select id="chequeStatus">
+                <option value="Pending">Pending (लंबित)</option>
+                <option value="Cleared">Cleared (क्लियर)</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <label>रिमार्क</label>
+              <input type="text" id="remark" placeholder="विशेष टिप्पणी (वैकल्पिक)" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn-primary">+ एंट्री सेव करें</button>
+            <button type="button" id="cancelEditBtn" onclick="resetForm()" class="btn btn-secondary hidden">रद्द करें (Cancel)</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- फ़िल्टर और एक्सपोर्ट बार -->
+      <div class="card filter-card no-print">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>दिनांक से (From)</label>
+            <input type="date" id="filterFromDate" onchange="renderTable()" />
+          </div>
+          <div class="form-group">
+            <label>दिनांक तक (To)</label>
+            <input type="date" id="filterToDate" onchange="renderTable()" />
+          </div>
+          <div class="form-group">
+            <label>मद के अनुसार फ़िल्टर</label>
+            <select id="filterHead" onchange="renderTable()">
+              <option value="All">सभी मद (All Heads)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>स्टेटस फ़िल्टर</label>
+            <select id="filterStatus" onchange="renderTable()">
+              <option value="All">सभी (All)</option>
+              <option value="Pending">Pending (लंबित)</option>
+              <option value="Cleared">Cleared (क्लियर)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>खोजें (Search)</label>
+            <input type="text" id="filterSearch" oninput="renderTable()" placeholder="चेक नं., नाम, व्हाउचर..." />
+          </div>
+          <div class="form-group">
+            <button onclick="clearFilters()" class="btn btn-secondary btn-full">फ़िल्टर रीसेट</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button onclick="exportCSV()" class="btn btn-success btn-sm">Excel / CSV डाउनलोड</button>
+          <button onclick="window.print()" class="btn btn-dark btn-sm">प्रिंट / PDF निकालें</button>
+          <button onclick="downloadBackup()" class="btn btn-warning btn-sm">JSON बैकअप लें</button>
+          <label class="btn btn-indigo btn-sm" style="cursor:pointer;">
+            JSON रिस्टोर करें
+            <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
           </label>
         </div>
       </div>
 
-      <!-- TAB 1: CHEQUE REGISTER -->
-      <div id="tab-register">
-        <!-- Summary Cards -->
-        <div class="summary-grid">
-          <div class="stat-card count-card">
-            <div class="stat-info">
-              <span>कुल जारी चेक</span>
-              <h3 id="statCount">0</h3>
-              <small>फ़िल्टर के अनुसार कुल प्रविष्टियाँ</small>
-            </div>
-            <div class="stat-icon">🧾</div>
-          </div>
-          <div class="stat-card total-amt">
-            <div class="stat-info">
-              <span>कुल व्हाउचर राशि</span>
-              <h3 id="statTotal">₹ 0.00</h3>
-              <small>समस्त जारी चेक का योग</small>
-            </div>
-            <div class="stat-icon">💰</div>
-          </div>
-          <div class="stat-card cleared-amt">
-            <div class="stat-info">
-              <span>Cleared (भुगतान पूर्ण)</span>
-              <h3 id="statCleared">₹ 0.00</h3>
-              <small id="statClearedCount">0 चेक क्लियर</small>
-            </div>
-            <div class="stat-icon">✅</div>
-          </div>
-          <div class="stat-card pending-amt">
-            <div class="stat-info">
-              <span>Pending (लंबित चेक)</span>
-              <h3 id="statPending">₹ 0.00</h3>
-              <small id="statPendingCount">0 चेक लंबित</small>
-            </div>
-            <div class="stat-icon">⏳</div>
-          </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="filter-panel">
-          <div class="filter-item">
-            <label>खोजें (चेक नं. / व्हाउचर / नाम)</label>
-            <input type="text" id="filterSearch" placeholder="यहाँ लिखकर खोजें..." oninput="renderTable()" />
-          </div>
-          <div class="filter-item">
-            <label>मद का नाम (Head)</label>
-            <select id="filterHead" onchange="renderTable()">
-              <option value="">सभी मद</option>
-            </select>
-          </div>
-          <div class="filter-item">
-            <label>चेक स्टेटस</label>
-            <select id="filterStatus" onchange="renderTable()">
-              <option value="">सभी स्टेटस</option>
-              <option value="Cleared">Cleared</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-          <div class="filter-item">
-            <label>दिनांक से (From)</label>
-            <input type="date" id="filterFrom" onchange="renderTable()" />
-          </div>
-          <div class="filter-item">
-            <label>दिनांक तक (To)</label>
-            <input type="date" id="filterTo" onchange="renderTable()" />
-          </div>
-          <div class="filter-item">
-            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="resetFilters()">🔄 फ़िल्टर रीसेट</button>
-          </div>
-        </div>
-
-        <!-- Official Print Header -->
-        <div class="print-header">
-          <h1>कार्यालय नगर पंचायत पामगढ़, जिला जांजगीर चांपा (छ.ग.)</h1>
-          <p>चेक निर्गमन पंजी (Cheque Issue Register)</p>
-        </div>
-
-        <!-- Main Table -->
-        <div class="table-card">
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>क्र.</th>
-                  <th>दिनांक</th>
-                  <th>व्हाउचर क्र.</th>
-                  <th>मद का नाम</th>
-                  <th>भुगतान जिसे दिया गया</th>
-                  <th>भुगतान का विवरण</th>
-                  <th style="text-align:right;">व्हाउचर रकम (₹)</th>
-                  <th>चेक क्रमांक</th>
-                  <th>चेक स्टेटस</th>
-                  <th>रिमार्क</th>
-                  <th class="no-print" style="text-align:center;">कार्यवाही</th>
-                </tr>
-              </thead>
-              <tbody id="registerBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Official Print Signatures -->
-        <div class="print-signatures">
-          <div>सहायक ग्रेड-03 / लेखापाल<br/>नगर पंचायत पामगढ़</div>
-          <div>मुख्य नगर पालिका अधिकारी<br/>नगर पंचायत पामगढ़</div>
-        </div>
+      <!-- मुख्य चेक पंजी तालिका -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>दिनांक</th>
+              <th>व्हाउचर क्र.</th>
+              <th>मद का नाम</th>
+              <th>भुगतान जिसे दिया गया</th>
+              <th>भुगतान का विवरण</th>
+              <th class="text-right">व्हाउचर रकम (₹)</th>
+              <th>चेक क्रमांक</th>
+              <th>स्टेटस</th>
+              <th>रिमार्क</th>
+              <th class="text-center no-print">कार्यवाही</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody">
+            <tr>
+              <td colspan="11" class="text-center" style="padding:26px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="6" class="text-right">कुल योग (Filtered Total):</td>
+              <td id="tableTotalAmount" class="text-right">0.00</td>
+              <td colspan="4"></td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
 
-      <!-- TAB 2: PAYEE MASTER -->
-      <div id="tab-payee" class="master-panel">
-        <h2 style="font-size:17px; margin-bottom:14px;">👥 भुगतान प्राप्तकर्ता मास्टर (Payee Master)</h2>
-        <div class="master-add-row">
-          <input type="text" id="newPayeeInput" placeholder="नया फर्म / ठेकेदार / व्यक्ति का नाम..." />
-          <button type="button" class="btn btn-primary-add" onclick="addMaster('payees', 'newPayeeInput')">➕ जोड़ें</button>
+      <!-- प्रिंट हस्ताक्षर -->
+      <div class="print-signatures">
+        <div>
+          <p>लेखापाल</p>
+          <p style="font-size:12px;font-weight:400;">नगर पंचायत पामगढ़</p>
         </div>
-        <div class="master-list" id="payeeMasterList"></div>
-      </div>
-
-      <!-- TAB 3: HEAD MASTER -->
-      <div id="tab-head" class="master-panel">
-        <h2 style="font-size:17px; margin-bottom:14px;">🏷️ मद का नाम मास्टर (Head of Account)</h2>
-        <div class="master-add-row">
-          <input type="text" id="newHeadInput" placeholder="नया योजना / मद का नाम..." />
-          <button type="button" class="btn btn-primary-add" onclick="addMaster('heads', 'newHeadInput')">➕ जोड़ें</button>
+        <div>
+          <p>मुख्य नगरपालिका अधिकारी</p>
+          <p style="font-size:12px;font-weight:400;">नगर पंचायत पामगढ़</p>
         </div>
-        <div class="master-list" id="headMasterList"></div>
       </div>
     </div>
-  </div>
 
-  <!-- ================= POPUP MODAL: ADD / EDIT CHEQUE ================= -->
-  <div class="modal-overlay" id="entryModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 id="modalTitle">➕ नई चेक एंट्री जोड़ें</h2>
-        <button type="button" class="modal-close" onclick="closeEntryModal()">&times;</button>
-      </div>
-      <form id="chequeForm" onsubmit="saveChequeRecord(event)">
-        <input type="hidden" id="editId" />
-        <div class="modal-body">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>दिनांक *</label>
-              <input type="date" id="fDate" required />
-            </div>
-            <div class="form-group">
-              <label>व्हाउचर क्रमांक *</label>
-              <input type="text" id="fVoucher" placeholder="उदा. V-105" required />
-            </div>
-            <div class="form-group">
-              <label>मद का नाम *</label>
-              <input type="text" id="fHead" list="headOptions" placeholder="मद चुनें या नया लिखें" required />
-              <datalist id="headOptions"></datalist>
-            </div>
-            <div class="form-group">
-              <label>भुगतान जिसे दिया गया *</label>
-              <input type="text" id="fPayee" list="payeeOptions" placeholder="प्राप्तकर्ता चुनें या नया लिखें" required />
-              <datalist id="payeeOptions"></datalist>
-            </div>
-            <div class="form-group full">
-              <label>भुगतान का विवरण *</label>
-              <input type="text" id="fDesc" placeholder="कार्य या देयक का संक्षिप्त विवरण" required />
-            </div>
-            <div class="form-group">
-              <label>व्हाउचर रकम (₹) *</label>
-              <input type="number" step="0.01" id="fAmount" placeholder="0.00" required />
-            </div>
-            <div class="form-group">
-              <label>चेक क्रमांक *</label>
-              <input type="text" id="fChequeNo" placeholder="6 अंकों का चेक नंबर" oninput="checkDuplicateCheque()" required />
-            </div>
-            <div class="dup-warning" id="dupWarning">
-              ⚠️ चेतावनी: यह चेक क्रमांक पहले से पंजी में दर्ज है!
-            </div>
-            <div class="form-group">
-              <label>चेक स्टेटस</label>
-              <select id="fStatus">
-                <option value="Pending">Pending (लंबित)</option>
-                <option value="Cleared">Cleared (भुगतान पूर्ण)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>रिमार्क</label>
-              <input type="text" id="fRemark" placeholder="वैकल्पिक टिप्पणी" />
-            </div>
-          </div>
+    <!-- टैब 2: भुगतान मास्टर -->
+    <div id="tabPayeeMaster" class="hidden no-print">
+      <div class="card master-box">
+        <h3 class="section-title">भुगतान प्राप्तकर्ता (Payee) मास्टर डेटा</h3>
+        <div class="master-input-row">
+          <input type="text" id="newPayeeInput" placeholder="नया फर्म / व्यक्ति / एजेंसी का नाम लिखें" />
+          <button onclick="addMasterItem('payees', 'newPayeeInput')" class="btn btn-primary nowrap">+ जोड़ें</button>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeEntryModal()">रद्द करें</button>
-          <button type="submit" class="btn btn-primary-add">💾 सुरक्षित करें</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ================= POPUP MODAL: FIREBASE CONFIG ================= -->
-  <div class="modal-overlay" id="firebaseModal">
-    <div class="modal-box" style="max-width:540px;">
-      <div class="modal-header">
-        <h2>☁️ तीनों कंप्यूटरों के लिए Firebase Live Sync</h2>
-        <button type="button" class="modal-close" onclick="closeFirebaseModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13px; color:#475569; margin-bottom:10px;">
-          तीनों कंप्यूटरों पर डेटा ऑटो-सिंक करने के लिए अपने Firebase प्रोजेक्ट का <b>firebaseConfig</b> JSON नीचे पेस्ट करें:
-        </p>
-        <textarea id="firebaseConfigInput" rows="7" style="width:100%; font-family:Consolas, monospace; font-size:12px; padding:10px; border:1px solid #cbd5e1; border-radius:8px;" placeholder='{"apiKey": "...", "databaseURL": "https://...-default-rtdb.firebaseio.com", "projectId": "..."}'></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" style="color:#dc2626;" onclick="clearFirebaseConfig()">डिस्कनेक्ट करें</button>
-        <button type="button" class="btn btn-primary-add" onclick="saveFirebaseConfig()">कनेक्ट व सिंक करें</button>
+        <ul id="payeeList" class="master-list"></ul>
       </div>
     </div>
+
+    <!-- टैब 3: मद मास्टर -->
+    <div id="tabHeadMaster" class="hidden no-print">
+      <div class="card master-box">
+        <h3 class="section-title">मद का नाम (Head of Account) मास्टर डेटा</h3>
+        <div class="master-input-row">
+          <input type="text" id="newHeadInput" placeholder="नया मद का नाम लिखें (जैसे: चुंगी क्षतिपूर्ति, अधोसंरचना, 15वां वित्त)" />
+          <button onclick="addMasterItem('heads', 'newHeadInput')" class="btn btn-primary nowrap">+ जोड़ें</button>
+        </div>
+        <ul id="headList" class="master-list"></ul>
+      </div>
+    </div>
+
   </div>
 
-  <script>
-    // ================= AUTHENTICATION =================
-    var USERS = {
-      'admin': { pass: 'admin123', welcome: 'Welcome Nagar Panchayat Pamgarh Account Section' },
-      'operator1': { pass: 'ajay123', welcome: 'Welcome Ajay' },
-      'operator2': { pass: 'himanshu123', welcome: 'Welcome Himanshu' }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. तीनों पीसी पर लाइव सिंक के लिए अपना FIREBASE CONFIG यहाँ पेस्ट करें:
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    function togglePassView() {
-      var inp = document.getElementById('loginPass');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+    // =========================================================================
+    // 2. कार्यालय के कर्मचारियों की यूज़र आईडी और पासवर्ड
+    // =========================================================================
+    const OFFICE_USERS = {
+      "admin": {
+        pass: "pamgarh@123",
+        name: "Account Section",
+        welcomeMsg: "Welcome Nagar Panchayat Pamgarh Account Section"
+      },
+      "operator1": {
+        pass: "op1@2026",
+        name: "Ajay",
+        welcomeMsg: "Welcome Ajay"
+      },
+      "operator2": {
+        pass: "op2@2026",
+        name: "Himanshu",
+        welcomeMsg: "Welcome Himanshu"
+      }
+    };
+    // =========================================================================
+
+    const useFirebase = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+    let db = null;
+    if (useFirebase) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
     }
 
-    function handleLogin() {
-      var uRaw = document.getElementById('loginUser').value || '';
-      var pRaw = document.getElementById('loginPass').value || '';
-      var u = uRaw.trim().toLowerCase();
-      var p = pRaw.trim();
-      var errEl = document.getElementById('loginError');
+    let allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
+    let payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "[]");
+    let headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "[]");
+    let currentUser = null;
 
-      if (USERS.hasOwnProperty(u) && USERS[u].pass === p) {
-        errEl.style.display = 'none';
-        try { sessionStorage.setItem('np_pamgarh_user', u); } catch (e) {}
-        initApp(u);
-      } else {
-        errEl.style.display = 'block';
+    function triggerWelcomeMessage(msg, isFreshLogin = false) {
+      document.getElementById("welcomeHeaderBanner").textContent = msg;
+      if (isFreshLogin) {
+        const toast = document.getElementById("welcomeToast");
+        document.getElementById("welcomeToastText").textContent = msg;
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 4500);
       }
     }
 
-    function logout() {
-      try { sessionStorage.removeItem('np_pamgarh_user'); } catch (e) {}
-      document.getElementById('appContainer').style.display = 'none';
-      document.getElementById('loginScreen').style.display = 'flex';
-      document.getElementById('loginUser').value = '';
-      document.getElementById('loginPass').value = '';
-    }
+    window.checkLogin = function() {
+      const userId = document.getElementById("loginUserId").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value;
 
-    // ================= STATE & STORAGE =================
-    var appData = {
-      entries: [],
-      payees: ['मेसर्स श्रीराम कंस्ट्रक्शन', 'छत्तीसगढ़ राज्य विद्युत मंडल', 'राजेश ट्रेडर्स पामगढ़'],
-      heads: ['चुंगी क्षतिपूर्ति', '15वां वित्त आयोग', 'मूलभूत सुविधा निधि', 'वेतन एवं भत्ते', 'स्वच्छ भारत मिशन']
-    };
-    var fbPollingTimer = null;
-    var fbDbUrl = null;
-
-    function initApp(userKey) {
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('appContainer').style.display = 'block';
-      document.getElementById('welcomeText').textContent = '👤 ' + USERS[userKey].welcome;
-
-      try {
-        var localSaved = localStorage.getItem('pamgarh_cheque_data_v7');
-        if (localSaved) {
-          var parsed = JSON.parse(localSaved);
-          if (parsed && Array.isArray(parsed.entries)) {
-            appData = parsed;
-          }
-        }
-      } catch (e) {}
-
-      refreshAllUI();
-      initFirebaseSync();
-    }
-
-    window.onload = function() {
-      try {
-        var savedUser = sessionStorage.getItem('np_pamgarh_user');
-        if (savedUser && USERS.hasOwnProperty(savedUser)) {
-          initApp(savedUser);
-        }
-      } catch (e) {}
+      if (OFFICE_USERS[userId] && OFFICE_USERS[userId].pass === pass) {
+        currentUser = {
+          id: userId,
+          name: OFFICE_USERS[userId].name,
+          welcomeMsg: OFFICE_USERS[userId].welcomeMsg
+        };
+        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(currentUser));
+        showApp(true);
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
     };
 
-    function saveData() {
-      try {
-        localStorage.setItem('pamgarh_cheque_data_v7', JSON.stringify(appData));
-      } catch (e) {}
-
-      if (fbDbUrl) {
-        fetch(fbDbUrl + '/pamgarh_cheque_register.json', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(appData)
-        }).catch(function(err) { console.error('Sync Write Error:', err); });
-      }
-      refreshAllUI();
+    function showApp(isFreshLogin = false) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      triggerWelcomeMessage(currentUser.welcomeMsg, isFreshLogin);
+      initDataSync();
     }
 
-    // ================= FIREBASE REST LIVE SYNC =================
-    function initFirebaseSync() {
-      try {
-        var cfgStr = localStorage.getItem('pamgarh_fb_config');
-        if (!cfgStr) return;
-        var cfg = JSON.parse(cfgStr);
-        if (!cfg.databaseURL) return;
-        fbDbUrl = cfg.databaseURL.replace(/\/$/, '');
-        pullFromFirebase();
-        if (fbPollingTimer) clearInterval(fbPollingTimer);
-        fbPollingTimer = setInterval(pullFromFirebase, 5000);
-      } catch (e) {
-        console.error(e);
-      }
+    window.logout = function() {
+      sessionStorage.removeItem("np_pamgarh_user");
+      location.reload();
+    };
+
+    const savedUser = sessionStorage.getItem("np_pamgarh_user");
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      showApp(false);
     }
 
-    function pullFromFirebase() {
-      if (!fbDbUrl) return;
-      fetch(fbDbUrl + '/pamgarh_cheque_register.json')
-        .then(function(res) { return res.json(); })
-        .then(function(val) {
-          var badge = document.getElementById('syncStatusBadge');
-          badge.classList.remove('offline');
-          document.getElementById('syncStatusText').textContent = 'Live Cloud Sync Active';
-          if (val && typeof val === 'object') {
-            var remoteObj = {
-              entries: val.entries || [],
-              payees: val.payees || appData.payees,
-              heads: val.heads || appData.heads
-            };
-            var remoteStr = JSON.stringify(remoteObj);
-            var localStr = JSON.stringify(appData);
-            if (remoteStr !== localStr) {
-              appData = remoteObj;
-              try { localStorage.setItem('pamgarh_cheque_data_v7', remoteStr); } catch (e) {}
-              refreshAllUI();
-            }
-          }
-        })
-        .catch(function() {
-          document.getElementById('syncStatusText').textContent = 'Sync Reconnecting...';
-        });
+    function saveLocal() {
+      localStorage.setItem("np_pamgarh_entries", JSON.stringify(allEntries));
+      localStorage.setItem("np_pamgarh_payees", JSON.stringify(payeeMaster));
+      localStorage.setItem("np_pamgarh_heads", JSON.stringify(headMaster));
     }
 
-    function openFirebaseModal() {
-      try {
-        document.getElementById('firebaseConfigInput').value = localStorage.getItem('pamgarh_fb_config') || '';
-      } catch (e) {}
-      document.getElementById('firebaseModal').style.display = 'flex';
-    }
-    function closeFirebaseModal() { document.getElementById('firebaseModal').style.display = 'none'; }
-    function saveFirebaseConfig() {
-      var raw = document.getElementById('firebaseConfigInput').value.trim();
-      try {
-        var parsed = JSON.parse(raw);
-        if (!parsed.databaseURL) {
-          alert('firebaseConfig में databaseURL होना आवश्यक है।');
-          return;
-        }
-        localStorage.setItem('pamgarh_fb_config', raw);
-        closeFirebaseModal();
-        initFirebaseSync();
-      } catch (e) {
-        alert('कृपया सही JSON प्रारूप में firebaseConfig पेस्ट करें।');
-      }
-    }
-    function clearFirebaseConfig() {
-      try { localStorage.removeItem('pamgarh_fb_config'); } catch (e) {}
-      fbDbUrl = null;
-      if (fbPollingTimer) clearInterval(fbPollingTimer);
-      var badge = document.getElementById('syncStatusBadge');
-      badge.classList.add('offline');
-      document.getElementById('syncStatusText').textContent = 'Local Mode (Sync सेट करें)';
-      closeFirebaseModal();
-    }
+    function initDataSync() {
+      const statusEl = document.getElementById("syncStatus");
 
-    // ================= TABS & UI REFRESH =================
-    function switchTab(tab, btn) {
-      var btns = document.querySelectorAll('.tab-btn');
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-      btn.classList.add('active');
-      document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
-      document.getElementById('tab-payee').style.display = tab === 'payee' ? 'block' : 'none';
-      document.getElementById('tab-head').style.display = tab === 'head' ? 'block' : 'none';
-    }
-
-    function refreshAllUI() {
-      populateMasters();
-      renderTable();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function populateMasters() {
-      var headFilter = document.getElementById('filterHead');
-      var curHead = headFilter.value;
-      headFilter.innerHTML = '<option value="">सभी मद</option>' + appData.heads.map(function(h) {
-        return '<option value="' + escapeHtml(h) + '">' + escapeHtml(h) + '</option>';
-      }).join('');
-      headFilter.value = curHead;
-
-      document.getElementById('headOptions').innerHTML = appData.heads.map(function(h) {
-        return '<option value="' + escapeHtml(h) + '">';
-      }).join('');
-      document.getElementById('payeeOptions').innerHTML = appData.payees.map(function(p) {
-        return '<option value="' + escapeHtml(p) + '">';
-      }).join('');
-
-      document.getElementById('payeeMasterList').innerHTML = appData.payees.map(function(p, i) {
-        return '<div class="master-item"><span>' + escapeHtml(p) + '</span><button type="button" class="icon-btn del" onclick="deleteMaster('payees', ' + i + ')" title="हटाएं">🗑️</button></div>';
-      }).join('');
-
-      document.getElementById('headMasterList').innerHTML = appData.heads.map(function(h, i) {
-        return '<div class="master-item"><span>' + escapeHtml(h) + '</span><button type="button" class="icon-btn del" onclick="deleteMaster('heads', ' + i + ')" title="हटाएं">🗑️</button></div>';
-      }).join('');
-    }
-
-    function addMaster(type, inputId) {
-      var val = document.getElementById(inputId).value.trim();
-      if (!val) return;
-      if (appData[type].indexOf(val) === -1) {
-        appData[type].push(val);
-        saveData();
-      }
-      document.getElementById(inputId).value = '';
-    }
-
-    function deleteMaster(type, idx) {
-      if (confirm('क्या आप इसे मास्टर सूची से हटाना चाहते हैं?')) {
-        appData[type].splice(idx, 1);
-        saveData();
-      }
-    }
-
-    // ================= ENTRY MODAL & CRUD =================
-    function openEntryModal(id) {
-      document.getElementById('chequeForm').reset();
-      document.getElementById('dupWarning').style.display = 'none';
-      document.getElementById('editId').value = '';
-
-      if (id) {
-        var item = appData.entries.find(function(x) { return x.id === id; });
-        if (!item) return;
-        document.getElementById('modalTitle').textContent = '✏️ चेक एंट्री संशोधित करें';
-        document.getElementById('editId').value = item.id;
-        document.getElementById('fDate').value = item.date;
-        document.getElementById('fVoucher').value = item.voucher;
-        document.getElementById('fHead').value = item.head;
-        document.getElementById('fPayee').value = item.payee;
-        document.getElementById('fDesc').value = item.desc;
-        document.getElementById('fAmount').value = item.amount;
-        document.getElementById('fChequeNo').value = item.chequeNo;
-        document.getElementById('fStatus').value = item.status;
-        document.getElementById('fRemark').value = item.remark || '';
-      } else {
-        document.getElementById('modalTitle').textContent = '➕ नई चेक एंट्री जोड़ें';
-        var today = new Date().toISOString().split('T')[0];
-        document.getElementById('fDate').value = today;
-      }
-      document.getElementById('entryModal').style.display = 'flex';
-    }
-
-    function closeEntryModal() { document.getElementById('entryModal').style.display = 'none'; }
-
-    function checkDuplicateCheque() {
-      var cNo = document.getElementById('fChequeNo').value.trim();
-      var editId = document.getElementById('editId').value;
-      var exists = appData.entries.some(function(x) { return x.chequeNo === cNo && x.id !== editId; });
-      document.getElementById('dupWarning').style.display = (exists && cNo) ? 'block' : 'none';
-    }
-
-    function saveChequeRecord(e) {
-      e.preventDefault();
-      var editId = document.getElementById('editId').value;
-      var headVal = document.getElementById('fHead').value.trim();
-      var payeeVal = document.getElementById('fPayee').value.trim();
-
-      if (headVal && appData.heads.indexOf(headVal) === -1) appData.heads.push(headVal);
-      if (payeeVal && appData.payees.indexOf(payeeVal) === -1) appData.payees.push(payeeVal);
-
-      var record = {
-        id: editId || ('CHK_' + Date.now()),
-        date: document.getElementById('fDate').value,
-        voucher: document.getElementById('fVoucher').value.trim(),
-        head: headVal,
-        payee: payeeVal,
-        desc: document.getElementById('fDesc').value.trim(),
-        amount: parseFloat(document.getElementById('fAmount').value) || 0,
-        chequeNo: document.getElementById('fChequeNo').value.trim(),
-        status: document.getElementById('fStatus').value,
-        remark: document.getElementById('fRemark').value.trim()
-      };
-
-      if (editId) {
-        var idx = appData.entries.findIndex(function(x) { return x.id === editId; });
-        if (idx > -1) appData.entries[idx] = record;
-      } else {
-        appData.entries.unshift(record);
-      }
-
-      saveData();
-      closeEntryModal();
-    }
-
-    function toggleStatus(id) {
-      var item = appData.entries.find(function(x) { return x.id === id; });
-      if (item) {
-        item.status = item.status === 'Cleared' ? 'Pending' : 'Cleared';
-        saveData();
-      }
-    }
-
-    function deleteEntry(id) {
-      if (confirm('क्या आप वाकई इस चेक एंट्री को हटाना चाहते हैं?')) {
-        appData.entries = appData.entries.filter(function(x) { return x.id !== id; });
-        saveData();
-      }
-    }
-
-    // ================= TABLE RENDER & STATS =================
-    function formatINR(num) {
-      return Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatDateHI(iso) {
-      if (!iso) return '';
-      var parts = iso.split('-');
-      return parts.length === 3 ? (parts[2] + '-' + parts[1] + '-' + parts[0]) : iso;
-    }
-
-    function resetFilters() {
-      document.getElementById('filterSearch').value = '';
-      document.getElementById('filterHead').value = '';
-      document.getElementById('filterStatus').value = '';
-      document.getElementById('filterFrom').value = '';
-      document.getElementById('filterTo').value = '';
-      renderTable();
-    }
-
-    function renderTable() {
-      var q = document.getElementById('filterSearch').value.toLowerCase();
-      var fHead = document.getElementById('filterHead').value;
-      var fStatus = document.getElementById('filterStatus').value;
-      var fFrom = document.getElementById('filterFrom').value;
-      var fTo = document.getElementById('filterTo').value;
-
-      var filtered = appData.entries.filter(function(item) {
-        var matchQ = !q || [item.chequeNo, item.voucher, item.payee, item.desc, item.head].some(function(v) {
-          return String(v || '').toLowerCase().indexOf(q) !== -1;
-        });
-        var matchH = !fHead || item.head === fHead;
-        var matchS = !fStatus || item.status === fStatus;
-        var matchFrom = !fFrom || item.date >= fFrom;
-        var matchTo = !fTo || item.date <= fTo;
-        return matchQ && matchH && matchS && matchFrom && matchTo;
-      });
-
-      var total = 0, cleared = 0, pending = 0, cCount = 0, pCount = 0;
-      filtered.forEach(function(x) {
-        total += x.amount;
-        if (x.status === 'Cleared') { cleared += x.amount; cCount++; }
-        else { pending += x.amount; pCount++; }
-      });
-
-      document.getElementById('statCount').textContent = filtered.length;
-      document.getElementById('statTotal').textContent = '₹ ' + formatINR(total);
-      document.getElementById('statCleared').textContent = '₹ ' + formatINR(cleared);
-      document.getElementById('statClearedCount').textContent = cCount + ' चेक क्लियर';
-      document.getElementById('statPending').textContent = '₹ ' + formatINR(pending);
-      document.getElementById('statPendingCount').textContent = pCount + ' चेक लंबित';
-
-      var tbody = document.getElementById('registerBody');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:32px; color:#64748b;">कोई रिकॉर्ड उपलब्ध नहीं है। ऊपर <b>"➕ नई चेक एंट्री जोड़ें"</b> बटन दबाकर प्रविष्टि करें।</td></tr>';
+      if (!useFirebase) {
+        statusEl.textContent = "लोकल ऑटो-सेव चालू (ऑफ़लाइन मोड)";
+        updateDropdowns();
+        renderMasterList("payeeList", payeeMaster, "master_payees");
+        renderMasterList("headList", headMaster, "master_heads");
+        renderTable();
         return;
       }
 
-      tbody.innerHTML = filtered.map(function(item, idx) {
-        var stClass = item.status === 'Cleared' ? 'status-cleared' : 'status-pending';
-        var stLabel = item.status === 'Cleared' ? '✅ Cleared' : '⏳ Pending';
-        return '<tr>' +
-          '<td>' + (idx + 1) + '</td>' +
-          '<td style="white-space:nowrap;">' + formatDateHI(item.date) + '</td>' +
-          '<td><b>' + escapeHtml(item.voucher) + '</b></td>' +
-          '<td><span class="badge-head">' + escapeHtml(item.head) + '</span></td>' +
-          '<td><b>' + escapeHtml(item.payee) + '</b></td>' +
-          '<td>' + escapeHtml(item.desc) + '</td>' +
-          '<td class="amt-cell">' + formatINR(item.amount) + '</td>' +
-          '<td><span class="cheque-pill">' + escapeHtml(item.chequeNo) + '</span></td>' +
-          '<td><span class="badge-status ' + stClass + '" onclick="toggleStatus('' + item.id + '')" title="स्टेटस बदलने के लिए क्लिक करें">' + stLabel + '</span></td>' +
-          '<td>' + escapeHtml(item.remark || '-') + '</td>' +
-          '<td class="no-print"><div class="row-actions">' +
-            '<button type="button" class="icon-btn edit" onclick="openEntryModal('' + item.id + '')" title="संपादित करें">✏️</button>' +
-            '<button type="button" class="icon-btn del" onclick="deleteEntry('' + item.id + '')" title="हटाएं">🗑️</button>' +
-          '</div></td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    // ================= EXPORT & BACKUP =================
-    function exportToCSV() {
-      var headers = ['क्रमांक', 'दिनांक', 'व्हाउचर क्रमांक', 'मद का नाम', 'भुगतान जिसे दिया गया', 'भुगतान का विवरण', 'व्हाउचर रकम', 'चेक क्रमांक', 'चेक स्टेटस', 'रिमार्क'];
-      var rows = appData.entries.map(function(x, i) {
-        return [i + 1, formatDateHI(x.date), x.voucher, x.head, x.payee, x.desc, x.amount, x.chequeNo, x.status, x.remark || ''];
+      const q = query(collection(db, "cheque_entries"), orderBy("date", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocal();
+        statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
+        statusEl.className = "badge-sync live";
+        updateDropdowns();
+        renderTable();
+      }, () => {
+        statusEl.textContent = "सिंक त्रुटि - Config जांचें";
+        statusEl.className = "badge-sync err";
       });
-      var csvLines = [headers].concat(rows).map(function(e) {
-        return e.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+
+      onSnapshot(collection(db, "master_payees"), (snapshot) => {
+        payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+        saveLocal();
+        updateDropdowns();
+        renderMasterList("payeeList", payeeMaster, "master_payees");
       });
-      var csvContent = '\uFEFF' + csvLines.join('\n');
-      var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      var link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Pamgarh_Cheque_Register_' + new Date().toISOString().slice(0, 10) + '.csv';
-      link.click();
+
+      onSnapshot(collection(db, "master_heads"), (snapshot) => {
+        headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
+        saveLocal();
+        updateDropdowns();
+        renderMasterList("headList", headMaster, "master_heads");
+      });
     }
 
-    function exportJSON() {
-      var blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      var link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Pamgarh_Cheque_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
-      link.click();
+    function updateDropdowns() {
+      const headSel = document.getElementById("headName");
+      const paidSel = document.getElementById("paidTo");
+      const filterHeadSel = document.getElementById("filterHead");
+
+      const curHead = headSel.value;
+      const curPaid = paidSel.value;
+      const curFilterHead = filterHeadSel.value;
+
+      headSel.innerHTML = '<option value="">-- मद चुनें --</option>' + 
+        headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+      paidSel.innerHTML = '<option value="">-- नाम चुनें --</option>' + 
+        payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+
+      const allHeadNames = new Set(headMaster.map(h => h.name));
+      allEntries.forEach(e => { if (e.headName) allHeadNames.add(e.headName); });
+      const sortedHeads = Array.from(allHeadNames).sort((a, b) => a.localeCompare(b));
+
+      filterHeadSel.innerHTML = '<option value="All">सभी मद (All Heads)</option>' +
+        sortedHeads.map(name => `<option value="${name}">${name}</option>`).join("");
+
+      headSel.value = curHead;
+      paidSel.value = curPaid;
+      filterHeadSel.value = sortedHeads.includes(curFilterHead) ? curFilterHead : "All";
     }
 
-    function importJSON(event) {
-      var file = event.target.files[0];
+    window.addMasterItem = async function(type, inputId) {
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      const colName = type === 'payees' ? 'master_payees' : 'master_heads';
+
+      if (useFirebase) {
+        await addDoc(collection(db, colName), { name: val });
+      } else {
+        const list = type === 'payees' ? payeeMaster : headMaster;
+        list.push({ id: Date.now().toString(), name: val });
+        list.sort((a,b) => a.name.localeCompare(b.name));
+        saveLocal();
+        updateDropdowns();
+        renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
+      }
+      input.value = "";
+    };
+
+    window.deleteMasterItem = async function(colName, id) {
+      if (!confirm("क्या आप वाकई इसे मास्टर लिस्ट से हटाना चाहते हैं?")) return;
+      if (useFirebase) {
+        await deleteDoc(doc(db, colName, id));
+      } else {
+        if (colName === 'master_payees') payeeMaster = payeeMaster.filter(i => i.id !== id);
+        else headMaster = headMaster.filter(i => i.id !== id);
+        saveLocal();
+        updateDropdowns();
+        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? payeeMaster : headMaster, colName);
+      }
+    };
+
+    function renderMasterList(ulId, items, colName) {
+      const ul = document.getElementById(ulId);
+      if (items.length === 0) {
+        ul.innerHTML = '<li style="justify-content:center;color:#6b7280;">कोई डेटा नहीं है</li>';
+        return;
+      }
+      ul.innerHTML = items.map(item => `
+        <li>
+          <span>${item.name}</span>
+          <button onclick="deleteMasterItem('${colName}', '${item.id}')" class="link-btn link-del">हटाएं</button>
+        </li>
+      `).join("");
+    }
+
+    window.saveEntry = async function(e) {
+      e.preventDefault();
+      const editId = document.getElementById("editDocId").value;
+      const chequeNo = document.getElementById("chequeNo").value.trim();
+
+      const duplicate = allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
+      if (duplicate) {
+        const proceed = confirm(`चेतावनी: चेक क्रमांक "${chequeNo}" पहले से दर्ज है (दिनांक: ${duplicate.date}, राशि: ₹${duplicate.voucherAmount})। क्या आप फिर भी इसे सेव करना चाहते हैं?`);
+        if (!proceed) return;
+      }
+
+      const data = {
+        date: document.getElementById("entryDate").value,
+        voucherNo: document.getElementById("voucherNo").value.trim(),
+        headName: document.getElementById("headName").value,
+        paidTo: document.getElementById("paidTo").value,
+        paymentDetails: document.getElementById("paymentDetails").value.trim(),
+        voucherAmount: parseFloat(document.getElementById("voucherAmount").value) || 0,
+        chequeNo: chequeNo,
+        status: document.getElementById("chequeStatus").value,
+        remark: document.getElementById("remark").value.trim(),
+        enteredBy: currentUser ? currentUser.name : "unknown",
+        updatedAt: new Date().toISOString()
+      };
+
+      if (useFirebase) {
+        if (editId) await updateDoc(doc(db, "cheque_entries", editId), data);
+        else await addDoc(collection(db, "cheque_entries"), data);
+      } else {
+        if (editId) {
+          const idx = allEntries.findIndex(item => item.id === editId);
+          if (idx > -1) allEntries[idx] = { id: editId, ...data };
+        } else {
+          allEntries.unshift({ id: Date.now().toString(), ...data });
+        }
+        saveLocal();
+        updateDropdowns();
+        renderTable();
+      }
+      resetForm();
+    };
+
+    window.editEntry = function(id) {
+      const item = allEntries.find(e => e.id === id);
+      if (!item) return;
+      document.getElementById("editDocId").value = item.id;
+      document.getElementById("entryDate").value = item.date;
+      document.getElementById("voucherNo").value = item.voucherNo;
+      document.getElementById("headName").value = item.headName;
+      document.getElementById("paidTo").value = item.paidTo;
+      document.getElementById("paymentDetails").value = item.paymentDetails;
+      document.getElementById("voucherAmount").value = item.voucherAmount;
+      document.getElementById("chequeNo").value = item.chequeNo;
+      document.getElementById("chequeStatus").value = item.status;
+      document.getElementById("remark").value = item.remark || "";
+
+      document.getElementById("formTitle").textContent = "चेक एंट्री संपादित (Edit) करें";
+      document.getElementById("submitBtn").textContent = "अपडेट सेव करें";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteEntry = async function(id) {
+      if (!confirm("क्या आप वाकई इस चेक एंट्री को स्थायी रूप से डिलीट करना चाहते हैं?")) return;
+      if (useFirebase) {
+        await deleteDoc(doc(db, "cheque_entries", id));
+      } else {
+        allEntries = allEntries.filter(item => item.id !== id);
+        saveLocal();
+        updateDropdowns();
+        renderTable();
+      }
+    };
+
+    window.resetForm = function() {
+      document.getElementById("chequeForm").reset();
+      document.getElementById("editDocId").value = "";
+      document.getElementById("formTitle").textContent = "नई चेक एंट्री दर्ज करें";
+      document.getElementById("submitBtn").textContent = "+ एंट्री सेव करें";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    };
+
+    window.renderTable = function() {
+      const fromDate = document.getElementById("filterFromDate").value;
+      const toDate = document.getElementById("filterToDate").value;
+      const headFilter = document.getElementById("filterHead").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+      const search = document.getElementById("filterSearch").value.toLowerCase();
+
+      const filtered = allEntries.filter(item => {
+        if (fromDate && item.date < fromDate) return false;
+        if (toDate && item.date > toDate) return false;
+        if (headFilter !== "All" && item.headName !== headFilter) return false;
+        if (statusFilter !== "All" && item.status !== statusFilter) return false;
+        if (search) {
+          const text = `${item.voucherNo} ${item.headName} ${item.paidTo} ${item.paymentDetails} ${item.chequeNo} ${item.remark}`.toLowerCase();
+          if (!text.includes(search)) return false;
+        }
+        return true;
+      });
+
+      let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
+      allEntries.forEach(item => {
+        const amt = Number(item.voucherAmount) || 0;
+        totalAmt += amt;
+        if (item.status === "Cleared") clearedAmt += amt;
+        else { pendingAmt += amt; pendingCount++; }
+      });
+
+      document.getElementById("statTotalCount").textContent = allEntries.length;
+      document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
+
+      const tbody = document.getElementById("ledgerTableBody");
+      let filteredTotal = 0;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="padding:26px;color:#6b7280;">कोई रिकॉर्ड नहीं मिला</td></tr>';
+        document.getElementById("tableTotalAmount").textContent = "0.00";
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const amt = Number(item.voucherAmount) || 0;
+        filteredTotal += amt;
+        const badgeClass = item.status === "Cleared" ? "status-pill status-cleared" : "status-pill status-pending";
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="nowrap">${item.date}</td>
+            <td style="font-weight:700;">${item.voucherNo}</td>
+            <td style="font-weight:600;color:#0f766e;">${item.headName}</td>
+            <td style="font-weight:700;">${item.paidTo}</td>
+            <td>${item.paymentDetails}</td>
+            <td class="text-right" style="font-weight:700;">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            <td class="mono">${item.chequeNo}</td>
+            <td><span class="${badgeClass}">${item.status}</span></td>
+            <td style="font-size:13.5px;color:#475569;">${item.remark || "-"}</td>
+            <td class="text-center nowrap no-print">
+              <button onclick="editEntry('${item.id}')" class="link-btn link-edit">Edit</button>
+              <button onclick="deleteEntry('${item.id}')" class="link-btn link-del">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tableTotalAmount").textContent = filteredTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    };
+
+    window.clearFilters = function() {
+      document.getElementById("filterFromDate").value = "";
+      document.getElementById("filterToDate").value = "";
+      document.getElementById("filterHead").value = "All";
+      document.getElementById("filterStatus").value = "All";
+      document.getElementById("filterSearch").value = "";
+      renderTable();
+    };
+
+    window.switchTab = function(tab) {
+      document.getElementById("tabRegister").classList.toggle("hidden", tab !== 'register');
+      document.getElementById("tabPayeeMaster").classList.toggle("hidden", tab !== 'payeeMaster');
+      document.getElementById("tabHeadMaster").classList.toggle("hidden", tab !== 'headMaster');
+
+      document.getElementById("tabBtnRegister").classList.toggle("active", tab === 'register');
+      document.getElementById("tabBtnPayeeMaster").classList.toggle("active", tab === 'payeeMaster');
+      document.getElementById("tabBtnHeadMaster").classList.toggle("active", tab === 'headMaster');
+    };
+
+    window.exportCSV = function() {
+      let csv = "\uFEFFदिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
+      allEntries.forEach(r => {
+        csv += `"${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Cheque_Panji_Pamgarh_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+    };
+
+    window.downloadBackup = function() {
+      const backupData = { exportedAt: new Date().toISOString(), entries: allEntries, payees: payeeMaster, heads: headMaster };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Backup_Cheque_Panji_${new Date().toISOString().slice(0,10)}.json`;
+      link.click();
+    };
+
+    window.restoreBackup = function(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function(e) {
+      const reader = new FileReader();
+      reader.onload = async function(e) {
         try {
-          var parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.entries)) {
-            appData = parsed;
-            saveData();
-            alert('डेटा सफलतापूर्वक रिस्टोर हो गया!');
+          const data = JSON.parse(e.target.result);
+          if (!confirm(`इस बैकअप फ़ाइल से ${data.entries?.length || 0} रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?`)) return;
+          if (useFirebase) {
+            for (const item of (data.entries || [])) {
+              const { id, ...rest } = item;
+              await addDoc(collection(db, "cheque_entries"), rest);
+            }
+          } else {
+            allEntries = data.entries || [];
+            payeeMaster = data.payees || [];
+            headMaster = data.heads || [];
+            saveLocal();
+            updateDropdowns();
+            renderTable();
           }
+          alert("बैकअप सफलतापूर्वक रिस्टोर हो गया!");
         } catch (err) {
-          alert('अमान्य बैकअप फ़ाइल!');
+          alert("अमान्य बैकअप फ़ाइल!");
         }
       };
       reader.readAsText(file);
-    }
+    };
   </script>
 </body>
 </html>
