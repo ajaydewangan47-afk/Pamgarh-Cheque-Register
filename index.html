@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDK (100% Reliable across all browsers & networks) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
     body {
@@ -112,6 +115,9 @@
           <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-200">
             कनेक्ट हो रहा है...
           </span>
+          <button onclick="forceSyncNow()" title="अभी सिंक करें" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-xl font-bold transition">
+            ↻ रिफ्रेश सिंक
+          </button>
           <button onclick="logout()" class="text-xs bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 px-3.5 py-1.5 rounded-xl font-bold transition">
             लॉगआउट
           </button>
@@ -190,7 +196,6 @@
 
     <!-- टैब 1: चेक पंजी -->
     <div id="tabRegister">
-      <!-- फ़िल्टर बार -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 no-print">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
           <div>
@@ -227,10 +232,10 @@
         </div>
       </div>
 
-      <!-- चेक पंजी तालिका (10 कॉलम) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-        <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-500 font-semibold no-print">
-          💡 किसी भी चेक एंट्री को एडिट या डिलीट करने के लिए सीधे उस पंक्ति (Row) पर क्लिक करें।
+        <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 text-xs text-slate-500 font-semibold no-print flex justify-between items-center">
+          <span>💡 किसी भी चेक एंट्री को एडिट या डिलीट करने के लिए सीधे उस पंक्ति (Row) पर क्लिक करें।</span>
+          <span id="cloudDebugInfo" class="text-[11px] text-slate-400"></span>
         </div>
         <table class="w-full text-left border-collapse text-sm">
           <thead class="bg-[#0f294a] text-white">
@@ -262,7 +267,6 @@
         </table>
       </div>
 
-      <!-- प्रिंट हस्ताक्षर -->
       <div class="print-signatures">
         <div class="text-center">
           <p>लेखापाल</p>
@@ -384,8 +388,30 @@
     </div>
   </div>
 
-  <!-- मुख्य लॉगिन व UI स्क्रिप्ट -->
+  <!-- संपूर्ण JavaScript (Firebase Compat + Auto Sync) -->
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjewrES1rAcaVepnw4xXNGalKlD8DkpHM",
+      authDomain: "pamgarh-cheque-register.firebaseapp.com",
+      databaseURL: "https://pamgarh-cheque-register-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pamgarh-cheque-register",
+      storageBucket: "pamgarh-cheque-register.firebasestorage.app",
+      messagingSenderId: "116677380218",
+      appId: "1:116677380218:web:7e13873380cf2da1e253c3"
+    };
+
+    let rtdb = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        rtdb = firebase.database();
+      }
+    } catch (err) {
+      console.error("Firebase Init Error:", err);
+    }
+
     const OFFICE_USERS = {
       "admin": {
         pass: "pamgarh@123",
@@ -420,15 +446,15 @@
       "स्टेशनरी एवं सामग्री प्रदायकर्ता"
     ];
 
-    window.allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
-    window.payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "null") || DEFAULT_PAYEES.map((n, i) => ({ id: "p_" + i, name: n }));
-    window.headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null") || DEFAULT_HEADS.map((n, i) => ({ id: "h_" + i, name: n }));
-    window.currentUser = null;
+    let allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
+    let payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "null") || DEFAULT_PAYEES.map((n, i) => ({ id: "p_" + i, name: n }));
+    let headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null") || DEFAULT_HEADS.map((n, i) => ({ id: "h_" + i, name: n }));
+    let currentUser = null;
 
-    window.togglePassPreview = function() {
+    function togglePassPreview() {
       const inp = document.getElementById("loginPassword");
       inp.type = inp.type === "password" ? "text" : "password";
-    };
+    }
 
     function triggerWelcomeMessage(msg, isFreshLogin) {
       document.getElementById("welcomeHeaderBanner").textContent = msg;
@@ -440,7 +466,7 @@
       }
     }
 
-    window.doLogin = function(e) {
+    function doLogin(e) {
       if (e) e.preventDefault();
       const userId = document.getElementById("loginUserId").value.replace(/\s+/g, "").toLowerCase();
       const pass = document.getElementById("loginPassword").value.trim();
@@ -448,48 +474,116 @@
 
       if (OFFICE_USERS[userId] && OFFICE_USERS[userId].pass === pass) {
         errBox.classList.add("hidden");
-        window.currentUser = {
+        currentUser = {
           id: userId,
           name: OFFICE_USERS[userId].name,
           welcomeMsg: OFFICE_USERS[userId].welcomeMsg
         };
-        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(window.currentUser));
+        sessionStorage.setItem("np_pamgarh_user", JSON.stringify(currentUser));
         showApp(true);
       } else {
         errBox.textContent = "गलत यूज़र आईडी या पासवर्ड! कृपया पुनः जांचें।";
         errBox.classList.remove("hidden");
       }
-    };
+    }
 
     function showApp(isFreshLogin) {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appContainer").classList.remove("hidden");
-      triggerWelcomeMessage(window.currentUser.welcomeMsg, isFreshLogin);
+      triggerWelcomeMessage(currentUser.welcomeMsg, isFreshLogin);
       updateDropdowns();
-      renderMasterList("payeeList", window.payeeMaster, "master_payees");
-      renderMasterList("headList", window.headMaster, "master_heads");
+      renderMasterList("payeeList", payeeMaster, "master_payees");
+      renderMasterList("headList", headMaster, "master_heads");
       renderTable();
-      if (window.startCloudSync) window.startCloudSync();
+      startCloudSync();
     }
 
-    window.logout = function() {
+    function logout() {
       sessionStorage.removeItem("np_pamgarh_user");
       location.reload();
-    };
-
-    const savedUser = sessionStorage.getItem("np_pamgarh_user");
-    if (savedUser) {
-      window.currentUser = JSON.parse(savedUser);
-      showApp(false);
     }
 
-    window.saveLocal = function() {
-      localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
-      localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
-      localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
-    };
+    function saveLocal() {
+      localStorage.setItem("np_pamgarh_entries", JSON.stringify(allEntries));
+      localStorage.setItem("np_pamgarh_payees", JSON.stringify(payeeMaster));
+      localStorage.setItem("np_pamgarh_heads", JSON.stringify(headMaster));
+    }
 
-    window.updateDropdowns = function() {
+    function startCloudSync() {
+      const statusEl = document.getElementById("syncStatus");
+      const debugEl = document.getElementById("cloudDebugInfo");
+
+      if (!rtdb) {
+        statusEl.textContent = "ऑफ़लाइन मोड (Firebase लोड नहीं हुआ)";
+        statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
+        return;
+      }
+
+      // 1. Live Connection Monitor
+      rtdb.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
+          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold border border-emerald-300";
+        } else {
+          statusEl.textContent = "कनेक्ट हो रहा है...";
+          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-200";
+        }
+      });
+
+      // 2. Real-time Cheque Entries Listener
+      rtdb.ref("cheque_entries").on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          allEntries = Object.keys(val).map(key => ({ id: key, ...val[key] }))
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        } else {
+          allEntries = [];
+        }
+        saveLocal();
+        renderTable();
+        if (debugEl) debugEl.textContent = "सिंक समय: " + new Date().toLocaleTimeString('hi-IN');
+      }, (error) => {
+        console.error("RTDB Read Error:", error);
+        statusEl.textContent = "सिंक त्रुटि: " + error.message;
+        statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
+      });
+
+      // 3. Real-time Payees Listener
+      rtdb.ref("master_payees").on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          payeeMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          saveLocal();
+          updateDropdowns();
+          renderMasterList("payeeList", payeeMaster, "master_payees");
+        }
+      });
+
+      // 4. Real-time Heads Listener
+      rtdb.ref("master_heads").on("value", (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+          headMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
+            .sort((a, b) => a.name.localeCompare(b.name));
+          saveLocal();
+          updateDropdowns();
+          renderMasterList("headList", headMaster, "master_heads");
+        }
+      });
+    }
+
+    async function forceSyncNow() {
+      if (!rtdb) return alert("Firebase कनेक्ट नहीं है। कृपया इंटरनेट जांचें।");
+      const snap = await rtdb.ref("cheque_entries").once("value");
+      const val = snap.val();
+      allEntries = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })).sort((a, b) => (b.date || "").localeCompare(a.date || "")) : [];
+      saveLocal();
+      renderTable();
+      alert("डेटा क्लाउड से सिंक हो गया! कुल रिकॉर्ड्स: " + allEntries.length);
+    }
+
+    function updateDropdowns() {
       const headSel = document.getElementById("headName");
       const paidSel = document.getElementById("paidTo");
       const filterHeadSel = document.getElementById("filterHead");
@@ -499,75 +593,73 @@
       const curFilterHead = filterHeadSel.value;
 
       headSel.innerHTML = '<option value="">-- मद का नाम चुनें --</option>' +
-        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
 
       paidSel.innerHTML = '<option value="">-- भुगतान प्राप्तकर्ता चुनें --</option>' +
-        window.payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+        payeeMaster.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
 
       filterHeadSel.innerHTML = '<option value="All">सभी मद (All Heads)</option>' +
-        window.headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
+        headMaster.map(h => `<option value="${h.name}">${h.name}</option>`).join("");
 
       if (curHead) headSel.value = curHead;
       if (curPaid) paidSel.value = curPaid;
       if (curFilterHead) filterHeadSel.value = curFilterHead;
-    };
+    }
 
-    window.quickAddMaster = async function(type) {
+    async function quickAddMaster(type) {
       const label = type === 'heads' ? "नया मद का नाम दर्ज करें:" : "नया भुगतान प्राप्तकर्ता (Payee) का नाम दर्ज करें:";
       const val = prompt(label);
       if (!val || !val.trim()) return;
       const cleanVal = val.trim();
+      const colName = type === 'payees' ? 'master_payees' : 'master_heads';
 
-      if (window.cloudAddMaster) {
-        await window.cloudAddMaster(type === 'payees' ? 'master_payees' : 'master_heads', cleanVal);
+      if (rtdb) {
+        await rtdb.ref(colName).push({ name: cleanVal });
       } else {
-        const list = type === 'payees' ? window.payeeMaster : window.headMaster;
-        if (!list.some(i => i.name === cleanVal)) {
-          list.push({ id: Date.now().toString(), name: cleanVal });
-          list.sort((a, b) => a.name.localeCompare(b.name));
-          window.saveLocal();
-        }
+        const list = type === 'payees' ? payeeMaster : headMaster;
+        list.push({ id: Date.now().toString(), name: cleanVal });
+        list.sort((a, b) => a.name.localeCompare(b.name));
+        saveLocal();
       }
-      window.updateDropdowns();
-      renderMasterList(type === 'payees' ? "payeeList" : "headList", type === 'payees' ? window.payeeMaster : window.headMaster, type === 'payees' ? 'master_payees' : 'master_heads');
-
+      updateDropdowns();
+      renderMasterList(type === 'payees' ? "payeeList" : "headList", type === 'payees' ? payeeMaster : headMaster, colName);
       if (type === 'heads') document.getElementById("headName").value = cleanVal;
       else document.getElementById("paidTo").value = cleanVal;
-    };
+    }
 
-    window.addMasterItem = async function(type, inputId) {
+    async function addMasterItem(type, inputId) {
       const input = document.getElementById(inputId);
       const val = input.value.trim();
       if (!val) return;
       const colName = type === 'payees' ? 'master_payees' : 'master_heads';
 
-      if (window.cloudAddMaster) {
-        await window.cloudAddMaster(colName, val);
+      if (rtdb) {
+        await rtdb.ref(colName).push({ name: val });
       } else {
-        const list = type === 'payees' ? window.payeeMaster : window.headMaster;
+        const list = type === 'payees' ? payeeMaster : headMaster;
         list.push({ id: Date.now().toString(), name: val });
         list.sort((a, b) => a.name.localeCompare(b.name));
-        window.saveLocal();
-        window.updateDropdowns();
+        saveLocal();
+        updateDropdowns();
         renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
       }
       input.value = "";
-    };
+    }
 
-    window.deleteMasterItem = async function(colName, id) {
+    async function deleteMasterItem(colName, id) {
       if (!confirm("क्या आप वाकई इसे मास्टर लिस्ट से हटाना चाहते हैं?")) return;
-      if (window.cloudDeleteMaster) {
-        await window.cloudDeleteMaster(colName, id);
+      if (rtdb && !id.startsWith("p_") && !id.startsWith("h_")) {
+        await rtdb.ref(colName + "/" + id).remove();
       } else {
-        if (colName === 'master_payees') window.payeeMaster = window.payeeMaster.filter(i => i.id !== id);
-        else window.headMaster = window.headMaster.filter(i => i.id !== id);
-        window.saveLocal();
-        window.updateDropdowns();
-        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? window.payeeMaster : window.headMaster, colName);
+        if (colName === 'master_payees') payeeMaster = payeeMaster.filter(i => i.id !== id);
+        else headMaster = headMaster.filter(i => i.id !== id);
+        saveLocal();
+        updateDropdowns();
+        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? payeeMaster : headMaster, colName);
       }
-    };
+    }
 
-    window.renderMasterList = function(ulId, items, colName) {
+    function renderMasterList(ulId, items, colName) {
       const ul = document.getElementById(ulId);
       if (!items || items.length === 0) {
         ul.innerHTML = '<li class="p-4 text-sm text-slate-500 text-center">कोई डेटा नहीं है</li>';
@@ -579,31 +671,31 @@
           <button onclick="deleteMasterItem('${colName}', '${item.id}')" class="text-red-600 hover:underline text-xs font-bold">हटाएं</button>
         </li>
       `).join("");
-    };
+    }
 
-    window.openEntryModal = function() {
+    function openEntryModal() {
       document.getElementById("chequeForm").reset();
       document.getElementById("editDocId").value = "";
       document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
       document.getElementById("formTitle").textContent = "नई चेक एंट्री दर्ज करें";
       document.getElementById("submitBtn").textContent = "✓ सेव करें";
       document.getElementById("modalDeleteBtn").classList.add("hidden");
-      window.updateDropdowns();
+      updateDropdowns();
       const modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-    };
+    }
 
-    window.closeEntryModal = function() {
+    function closeEntryModal() {
       const modal = document.getElementById("entryModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
-    };
+    }
 
-    window.editEntry = function(id) {
-      const item = window.allEntries.find(e => e.id === id);
+    function editEntry(id) {
+      const item = allEntries.find(e => e.id === id);
       if (!item) return;
-      window.updateDropdowns();
+      updateDropdowns();
 
       document.getElementById("editDocId").value = item.id;
       document.getElementById("entryDate").value = item.date;
@@ -623,14 +715,14 @@
       const modal = document.getElementById("entryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-    };
+    }
 
-    window.saveEntry = async function(e) {
+    async function saveEntry(e) {
       e.preventDefault();
       const editId = document.getElementById("editDocId").value;
       const chequeNo = document.getElementById("chequeNo").value.trim();
 
-      const duplicate = window.allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
+      const duplicate = allEntries.find(item => item.chequeNo === chequeNo && item.id !== editId);
       if (duplicate) {
         const proceed = confirm(`चेतावनी: चेक क्रमांक "${chequeNo}" पहले से दर्ज है (दिनांक: ${duplicate.date}, राशि: ₹${duplicate.voucherAmount})। क्या आप फिर भी इसे सेव करना चाहते हैं?`);
         if (!proceed) return;
@@ -646,48 +738,60 @@
         chequeNo: chequeNo,
         status: document.getElementById("chequeStatus").value,
         remark: document.getElementById("remark").value.trim(),
-        enteredBy: window.currentUser ? window.currentUser.name : "unknown",
+        enteredBy: currentUser ? currentUser.name : "unknown",
         updatedAt: new Date().toISOString()
       };
 
-      if (window.cloudSaveEntry) {
-        await window.cloudSaveEntry(editId, data);
-      } else {
-        if (editId) {
-          const idx = window.allEntries.findIndex(item => item.id === editId);
-          if (idx > -1) window.allEntries[idx] = { id: editId, ...data };
+      try {
+        if (rtdb) {
+          if (editId) {
+            await rtdb.ref("cheque_entries/" + editId).update(data);
+          } else {
+            await rtdb.ref("cheque_entries").push(data);
+          }
         } else {
-          window.allEntries.unshift({ id: Date.now().toString(), ...data });
+          if (editId) {
+            const idx = allEntries.findIndex(item => item.id === editId);
+            if (idx > -1) allEntries[idx] = { id: editId, ...data };
+          } else {
+            allEntries.unshift({ id: Date.now().toString(), ...data });
+          }
+          saveLocal();
+          renderTable();
         }
-        window.saveLocal();
-        window.renderTable();
+        closeEntryModal();
+      } catch (err) {
+        alert("डेटा सेव करने में त्रुटि: " + err.message);
       }
-      closeEntryModal();
-    };
+    }
 
-    window.deleteCurrentEntry = async function() {
+    async function deleteCurrentEntry() {
       const id = document.getElementById("editDocId").value;
       if (!id) return;
       if (!confirm("क्या आप वाकई इस चेक एंट्री को स्थायी रूप से डिलीट करना चाहते हैं?")) return;
 
-      if (window.cloudDeleteEntry) {
-        await window.cloudDeleteEntry(id);
-      } else {
-        window.allEntries = window.allEntries.filter(item => item.id !== id);
-        window.saveLocal();
-        window.renderTable();
+      try {
+        if (rtdb) {
+          await rtdb.ref("cheque_entries/" + id).remove();
+        } else {
+          allEntries = allEntries.filter(item => item.id !== id);
+          saveLocal();
+          renderTable();
+        }
+        closeEntryModal();
+      } catch (err) {
+        alert("डिलीट करने में त्रुटि: " + err.message);
       }
-      closeEntryModal();
-    };
+    }
 
-    window.renderTable = function() {
+    function renderTable() {
       const fromDate = document.getElementById("filterFromDate").value;
       const toDate = document.getElementById("filterToDate").value;
       const headFilter = document.getElementById("filterHead").value;
       const statusFilter = document.getElementById("filterStatus").value;
       const search = document.getElementById("filterSearch").value.toLowerCase();
 
-      const filtered = window.allEntries.filter(item => {
+      const filtered = allEntries.filter(item => {
         if (fromDate && item.date < fromDate) return false;
         if (toDate && item.date > toDate) return false;
         if (headFilter !== "All" && item.headName !== headFilter) return false;
@@ -700,14 +804,14 @@
       });
 
       let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
-      window.allEntries.forEach(item => {
+      allEntries.forEach(item => {
         const amt = Number(item.voucherAmount) || 0;
         totalAmt += amt;
         if (item.status === "Cleared") clearedAmt += amt;
         else { pendingAmt += amt; pendingCount++; }
       });
 
-      document.getElementById("statTotalCount").textContent = window.allEntries.length;
+      document.getElementById("statTotalCount").textContent = allEntries.length;
       document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
@@ -747,18 +851,18 @@
       }).join("");
 
       document.getElementById("tableTotalAmount").textContent = filteredTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    };
+    }
 
-    window.clearFilters = function() {
+    function clearFilters() {
       document.getElementById("filterFromDate").value = "";
       document.getElementById("filterToDate").value = "";
       document.getElementById("filterHead").value = "All";
       document.getElementById("filterStatus").value = "All";
       document.getElementById("filterSearch").value = "";
-      window.renderTable();
-    };
+      renderTable();
+    }
 
-    window.switchTab = function(tab) {
+    function switchTab(tab) {
       document.getElementById("tabRegister").classList.toggle("hidden", tab !== 'register');
       document.getElementById("tabPayeeMaster").classList.toggle("hidden", tab !== 'payeeMaster');
       document.getElementById("tabHeadMaster").classList.toggle("hidden", tab !== 'headMaster');
@@ -769,11 +873,11 @@
       document.getElementById("tabBtnRegister").className = tab === 'register' ? activeClass : inactiveClass;
       document.getElementById("tabBtnPayeeMaster").className = tab === 'payeeMaster' ? activeClass : inactiveClass;
       document.getElementById("tabBtnHeadMaster").className = tab === 'headMaster' ? activeClass : inactiveClass;
-    };
+    }
 
-    window.exportCSV = function() {
+    function exportCSV() {
       let csv = "\uFEFFदिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
-      window.allEntries.forEach(r => {
+      allEntries.forEach(r => {
         csv += `"${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"\n`;
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -781,18 +885,18 @@
       link.href = URL.createObjectURL(blob);
       link.download = `Cheque_Panji_Pamgarh_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
-    };
+    }
 
-    window.downloadBackup = function() {
-      const backupData = { exportedAt: new Date().toISOString(), entries: window.allEntries, payees: window.payeeMaster, heads: window.headMaster };
+    function downloadBackup() {
+      const backupData = { exportedAt: new Date().toISOString(), entries: allEntries, payees: payeeMaster, heads: headMaster };
       const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = `Backup_Cheque_Panji_${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
-    };
+    }
 
-    window.restoreBackup = function(event) {
+    function restoreBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -800,18 +904,18 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!confirm(`इस बैकअप फ़ाइल से ${data.entries?.length || 0} रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?`)) return;
-          if (window.cloudSaveEntry) {
+          if (rtdb) {
             for (const item of (data.entries || [])) {
               const { id, ...rest } = item;
-              await window.cloudSaveEntry("", rest);
+              await rtdb.ref("cheque_entries").push(rest);
             }
           } else {
-            window.allEntries = data.entries || [];
-            if (data.payees) window.payeeMaster = data.payees;
-            if (data.heads) window.headMaster = data.heads;
-            window.saveLocal();
-            window.updateDropdowns();
-            window.renderTable();
+            allEntries = data.entries || [];
+            if (data.payees) payeeMaster = data.payees;
+            if (data.heads) headMaster = data.heads;
+            saveLocal();
+            updateDropdowns();
+            renderTable();
           }
           alert("बैकअप सफलतापूर्वक रिस्टोर हो गया!");
         } catch (err) {
@@ -819,107 +923,13 @@
         }
       };
       reader.readAsText(file);
-    };
-  </script>
+    }
 
-  <!-- Firebase Realtime Database Live Sync (3-PC Auto Sync) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCjewrES1rAcaVepnw4xXNGalKlD8DkpHM",
-      authDomain: "pamgarh-cheque-register.firebaseapp.com",
-      databaseURL: "https://pamgarh-cheque-register-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "pamgarh-cheque-register",
-      storageBucket: "pamgarh-cheque-register.firebasestorage.app",
-      messagingSenderId: "116677380218",
-      appId: "1:116677380218:web:7e13873380cf2da1e253c3"
-    };
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      const rtdb = getDatabase(app);
-
-      window.cloudSaveEntry = async function(editId, data) {
-        if (editId) {
-          await update(ref(rtdb, "cheque_entries/" + editId), data);
-        } else {
-          const newRef = push(ref(rtdb, "cheque_entries"));
-          await set(newRef, data);
-        }
-      };
-
-      window.cloudDeleteEntry = async function(id) {
-        await remove(ref(rtdb, "cheque_entries/" + id));
-      };
-
-      window.cloudAddMaster = async function(colName, val) {
-        const newRef = push(ref(rtdb, colName));
-        await set(newRef, { name: val });
-      };
-
-      window.cloudDeleteMaster = async function(colName, id) {
-        await remove(ref(rtdb, colName + "/" + id));
-      };
-
-      window.startCloudSync = function() {
-        const statusEl = document.getElementById("syncStatus");
-
-        onValue(ref(rtdb, ".info/connected"), (snap) => {
-          if (snap.val() === true) {
-            statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
-            statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold border border-emerald-300";
-          } else {
-            statusEl.textContent = "कनेक्ट हो रहा है...";
-            statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-200";
-          }
-        });
-
-        onValue(ref(rtdb, "cheque_entries"), (snapshot) => {
-          const val = snapshot.val();
-          if (val) {
-            window.allEntries = Object.keys(val).map(key => ({ id: key, ...val[key] }))
-              .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-          } else {
-            window.allEntries = [];
-          }
-          window.saveLocal();
-          window.renderTable();
-        }, (err) => {
-          console.error(err);
-          statusEl.textContent = "सिंक त्रुटि - Rules जांचें";
-          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
-        });
-
-        onValue(ref(rtdb, "master_payees"), (snapshot) => {
-          const val = snapshot.val();
-          if (val) {
-            window.payeeMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
-              .sort((a, b) => a.name.localeCompare(b.name));
-            window.saveLocal();
-            window.updateDropdowns();
-            window.renderMasterList("payeeList", window.payeeMaster, "master_payees");
-          }
-        });
-
-        onValue(ref(rtdb, "master_heads"), (snapshot) => {
-          const val = snapshot.val();
-          if (val) {
-            window.headMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
-              .sort((a, b) => a.name.localeCompare(b.name));
-            window.saveLocal();
-            window.updateDropdowns();
-            window.renderMasterList("headList", window.headMaster, "master_heads");
-          }
-        });
-      };
-
-      if (window.currentUser) {
-        window.startCloudSync();
-      }
-    } catch (e) {
-      console.error("Firebase RTDB init failed:", e);
+    // Auto-resume session if already logged in
+    const savedUser = sessionStorage.getItem("np_pamgarh_user");
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      showApp(false);
     }
   </script>
 </body>
