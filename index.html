@@ -110,7 +110,7 @@
           </div>
         </div>
 
-        <!-- मध्य (Center) हिस्सा: चेक पंजी व वित्तीय वर्ष बैज -->
+        <!-- मध्य (Center) हिस्सा: चेक पंजी व विस्तृत वित्तीय वर्ष बैज -->
         <div class="flex justify-center">
           <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-5 py-2 rounded-2xl bg-gradient-to-r from-[#0f294a] to-blue-900 text-white shadow-md border border-blue-700">
             <span class="text-base md:text-lg font-extrabold tracking-wide">चेक पंजी</span>
@@ -118,12 +118,28 @@
             <div class="flex items-center gap-1.5">
               <span class="text-xs md:text-sm font-bold text-amber-300">वित्तीय वर्ष:</span>
               <select id="financialYearSelect" onchange="onFinancialYearChange()"
-                class="print-fy bg-blue-950/80 text-white text-xs md:text-sm font-extrabold px-2.5 py-1 rounded-lg border border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                class="print-fy bg-blue-950/90 text-white text-xs md:text-sm font-extrabold px-2.5 py-1 rounded-lg border border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
                 <option value="All">सभी वर्ष (All)</option>
+                <option value="2015-16">2015-16</option>
+                <option value="2016-17">2016-17</option>
+                <option value="2017-18">2017-18</option>
+                <option value="2018-19">2018-19</option>
+                <option value="2019-20">2019-20</option>
+                <option value="2020-21">2020-21</option>
+                <option value="2021-22">2021-22</option>
+                <option value="2022-23">2022-23</option>
+                <option value="2023-24">2023-24</option>
                 <option value="2024-25">2024-25</option>
                 <option value="2025-26">2025-26</option>
                 <option value="2026-27" selected>2026-27</option>
                 <option value="2027-28">2027-28</option>
+                <option value="2028-29">2028-29</option>
+                <option value="2029-30">2029-30</option>
+                <option value="2030-31">2030-31</option>
+                <option value="2031-32">2031-32</option>
+                <option value="2032-33">2032-33</option>
+                <option value="2033-34">2033-34</option>
+                <option value="2034-35">2034-35</option>
               </select>
             </div>
           </div>
@@ -472,7 +488,6 @@
     let headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null") || DEFAULT_HEADS.map((n, i) => ({ id: "h_" + i, name: n }));
     let currentUser = null;
 
-    // वित्तीय वर्ष की पहचान करने का फ़ंक्शन (1 अप्रैल से 31 मार्च)
     function getFinancialYearFromDate(dateStr) {
       if (!dateStr || dateStr.length < 7) return "";
       const parts = dateStr.split("-");
@@ -828,14 +843,12 @@
       const statusFilter = document.getElementById("filterStatus").value;
       const search = document.getElementById("filterSearch").value.toLowerCase();
 
-      // वित्तीय वर्ष के अनुसार एंट्री छांटना
       const fyEntries = allEntries.filter(item => {
         if (selectedFY === "All") return true;
         const itemFY = item.financialYear || getFinancialYearFromDate(item.date);
         return itemFY === selectedFY;
       });
 
-      // सारांश कार्ड्स की गणना (चुने गए वित्तीय वर्ष के अनुसार)
       let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
       fyEntries.forEach(item => {
         const amt = Number(item.voucherAmount) || 0;
@@ -849,7 +862,6 @@
       document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
       document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
 
-      // अन्य फ़िल्टर लागू करना
       const filtered = fyEntries.filter(item => {
         if (fromDate && item.date < fromDate) return false;
         if (toDate && item.date > toDate) return false;
