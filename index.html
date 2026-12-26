@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Firebase Compat SDK (100% Reliable across all browsers & networks) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -27,6 +27,7 @@
       th, td { border: 1px solid #000 !important; padding: 5px 6px !important; color: #000 !important; }
       thead { background-color: #e5e7eb !important; -webkit-print-color-adjust: exact; }
       .print-signatures { display: flex !important; justify-content: space-between; margin-top: 60px; padding: 0 30px; font-weight: 700; }
+      select.print-fy { border: none !important; background: transparent !important; appearance: none !important; padding: 0 !important; font-weight: 800 !important; color: #ffffff !important; }
     }
     .print-signatures { display: none; }
   </style>
@@ -91,37 +92,57 @@
   <!-- मुख्य एप्लीकेशन -->
   <div id="appContainer" class="w-[97%] max-w-[1680px] mx-auto py-4 hidden print-container">
 
-    <!-- हेडर बार -->
+    <!-- हेडर बार (चेक पंजी और वित्तीय वर्ष सेंटर में) -->
     <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mb-5">
       <div class="tricolor-bar no-print"></div>
-      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
+      <div class="px-5 py-3.5 grid grid-cols-1 lg:grid-cols-3 items-center gap-4">
+        
+        <!-- बायां हिस्सा: आइकन व कार्यालय का नाम -->
+        <div class="flex items-center justify-center lg:justify-start gap-3.5">
           <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-900 to-indigo-800 flex items-center justify-center shadow border-2 border-amber-400 shrink-0">
             <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3" />
             </svg>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h1 class="text-xl md:text-2xl font-extrabold text-[#0f294a] tracking-tight">कार्यालय नगर पंचायत पामगढ़</h1>
-              <span class="px-3 py-0.5 rounded-full bg-blue-900 text-white text-xs md:text-sm font-bold shadow-sm">चेक पंजी</span>
-            </div>
+          <div class="text-center lg:text-left">
+            <h1 class="text-xl md:text-2xl font-extrabold text-[#0f294a] tracking-tight">कार्यालय नगर पंचायत पामगढ़</h1>
             <p class="text-xs md:text-sm font-bold text-[#9a3412]">जिला जांजगीर-चांपा (छ.ग.)</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 no-print">
-          <span id="welcomeHeaderBanner" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-bold"></span>
+        <!-- मध्य (Center) हिस्सा: चेक पंजी व वित्तीय वर्ष बैज -->
+        <div class="flex justify-center">
+          <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-5 py-2 rounded-2xl bg-gradient-to-r from-[#0f294a] to-blue-900 text-white shadow-md border border-blue-700">
+            <span class="text-base md:text-lg font-extrabold tracking-wide">चेक पंजी</span>
+            <span class="text-blue-300 font-bold">|</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs md:text-sm font-bold text-amber-300">वित्तीय वर्ष:</span>
+              <select id="financialYearSelect" onchange="onFinancialYearChange()"
+                class="print-fy bg-blue-950/80 text-white text-xs md:text-sm font-extrabold px-2.5 py-1 rounded-lg border border-blue-400/50 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                <option value="All">सभी वर्ष (All)</option>
+                <option value="2024-25">2024-25</option>
+                <option value="2025-26">2025-26</option>
+                <option value="2026-27" selected>2026-27</option>
+                <option value="2027-28">2027-28</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- दायां हिस्सा: वेलकम मैसेज, सिंक स्टेटस और लॉगआउट -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-end gap-2 no-print">
+          <span id="welcomeHeaderBanner" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"></span>
           <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-200">
             कनेक्ट हो रहा है...
           </span>
-          <button onclick="forceSyncNow()" title="अभी सिंक करें" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1.5 rounded-xl font-bold transition">
-            ↻ रिफ्रेश सिंक
+          <button onclick="forceSyncNow()" title="अभी सिंक करें" class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-xl font-bold transition">
+            ↻ सिंक
           </button>
-          <button onclick="logout()" class="text-xs bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 px-3.5 py-1.5 rounded-xl font-bold transition">
+          <button onclick="logout()" class="text-xs bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-xl font-bold transition">
             लॉगआउट
           </button>
         </div>
+
       </div>
     </div>
 
@@ -388,7 +409,7 @@
     </div>
   </div>
 
-  <!-- संपूर्ण JavaScript (Firebase Compat + Auto Sync) -->
+  <!-- संपूर्ण JavaScript (Firebase Compat + Auto Sync + Financial Year) -->
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCjewrES1rAcaVepnw4xXNGalKlD8DkpHM",
@@ -450,6 +471,23 @@
     let payeeMaster = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "null") || DEFAULT_PAYEES.map((n, i) => ({ id: "p_" + i, name: n }));
     let headMaster = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null") || DEFAULT_HEADS.map((n, i) => ({ id: "h_" + i, name: n }));
     let currentUser = null;
+
+    // वित्तीय वर्ष की पहचान करने का फ़ंक्शन (1 अप्रैल से 31 मार्च)
+    function getFinancialYearFromDate(dateStr) {
+      if (!dateStr || dateStr.length < 7) return "";
+      const parts = dateStr.split("-");
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+      if (month >= 4) {
+        return `${year}-${String(year + 1).slice(-2)}`;
+      } else {
+        return `${year - 1}-${String(year).slice(-2)}`;
+      }
+    }
+
+    function onFinancialYearChange() {
+      renderTable();
+    }
 
     function togglePassPreview() {
       const inp = document.getElementById("loginPassword");
@@ -514,12 +552,11 @@
       const debugEl = document.getElementById("cloudDebugInfo");
 
       if (!rtdb) {
-        statusEl.textContent = "ऑफ़लाइन मोड (Firebase लोड नहीं हुआ)";
+        statusEl.textContent = "ऑफ़लाइन मोड";
         statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
         return;
       }
 
-      // 1. Live Connection Monitor
       rtdb.ref(".info/connected").on("value", (snap) => {
         if (snap.val() === true) {
           statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
@@ -530,7 +567,6 @@
         }
       });
 
-      // 2. Real-time Cheque Entries Listener
       rtdb.ref("cheque_entries").on("value", (snapshot) => {
         const val = snapshot.val();
         if (val) {
@@ -548,7 +584,6 @@
         statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
       });
 
-      // 3. Real-time Payees Listener
       rtdb.ref("master_payees").on("value", (snapshot) => {
         const val = snapshot.val();
         if (val) {
@@ -560,7 +595,6 @@
         }
       });
 
-      // 4. Real-time Heads Listener
       rtdb.ref("master_heads").on("value", (snapshot) => {
         const val = snapshot.val();
         if (val) {
@@ -728,8 +762,10 @@
         if (!proceed) return;
       }
 
+      const entryDate = document.getElementById("entryDate").value;
       const data = {
-        date: document.getElementById("entryDate").value,
+        date: entryDate,
+        financialYear: getFinancialYearFromDate(entryDate),
         voucherNo: document.getElementById("voucherNo").value.trim(),
         headName: document.getElementById("headName").value,
         paidTo: document.getElementById("paidTo").value,
@@ -785,13 +821,36 @@
     }
 
     function renderTable() {
+      const selectedFY = document.getElementById("financialYearSelect").value;
       const fromDate = document.getElementById("filterFromDate").value;
       const toDate = document.getElementById("filterToDate").value;
       const headFilter = document.getElementById("filterHead").value;
       const statusFilter = document.getElementById("filterStatus").value;
       const search = document.getElementById("filterSearch").value.toLowerCase();
 
-      const filtered = allEntries.filter(item => {
+      // वित्तीय वर्ष के अनुसार एंट्री छांटना
+      const fyEntries = allEntries.filter(item => {
+        if (selectedFY === "All") return true;
+        const itemFY = item.financialYear || getFinancialYearFromDate(item.date);
+        return itemFY === selectedFY;
+      });
+
+      // सारांश कार्ड्स की गणना (चुने गए वित्तीय वर्ष के अनुसार)
+      let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
+      fyEntries.forEach(item => {
+        const amt = Number(item.voucherAmount) || 0;
+        totalAmt += amt;
+        if (item.status === "Cleared") clearedAmt += amt;
+        else { pendingAmt += amt; pendingCount++; }
+      });
+
+      document.getElementById("statTotalCount").textContent = fyEntries.length;
+      document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
+
+      // अन्य फ़िल्टर लागू करना
+      const filtered = fyEntries.filter(item => {
         if (fromDate && item.date < fromDate) return false;
         if (toDate && item.date > toDate) return false;
         if (headFilter !== "All" && item.headName !== headFilter) return false;
@@ -803,24 +862,11 @@
         return true;
       });
 
-      let totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
-      allEntries.forEach(item => {
-        const amt = Number(item.voucherAmount) || 0;
-        totalAmt += amt;
-        if (item.status === "Cleared") clearedAmt += amt;
-        else { pendingAmt += amt; pendingCount++; }
-      });
-
-      document.getElementById("statTotalCount").textContent = allEntries.length;
-      document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-      document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-      document.getElementById("statPendingInfo").textContent = `${pendingCount} (₹ ${pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 })})`;
-
       const tbody = document.getElementById("ledgerTableBody");
       let filteredTotal = 0;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-500 font-medium">कोई रिकॉर्ड नहीं मिला — नई एंट्री जोड़ने के लिए ऊपर "+ नई चेक एंट्री जोड़ें" दबाएं।</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-slate-500 font-medium">वित्तीय वर्ष (${selectedFY === 'All' ? 'सभी वर्ष' : selectedFY}) में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
         document.getElementById("tableTotalAmount").textContent = "0.00";
         return;
       }
@@ -876,14 +922,17 @@
     }
 
     function exportCSV() {
-      let csv = "\uFEFFदिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
+      const selectedFY = document.getElementById("financialYearSelect").value;
+      let csv = "\uFEFFवित्तीय वर्ष,दिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
       allEntries.forEach(r => {
-        csv += `"${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"\n`;
+        const fy = r.financialYear || getFinancialYearFromDate(r.date);
+        if (selectedFY !== "All" && fy !== selectedFY) return;
+        csv += `"${fy}","${r.date}","${r.voucherNo}","${r.headName}","${r.paidTo}","${r.paymentDetails}","${r.voucherAmount}","${r.chequeNo}","${r.status}","${r.remark || ''}","${r.enteredBy || ''}"\n`;
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `Cheque_Panji_Pamgarh_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `Cheque_Panji_Pamgarh_${selectedFY}_${new Date().toISOString().slice(0, 10)}.csv`;
       link.click();
     }
 
@@ -925,7 +974,6 @@
       reader.readAsText(file);
     }
 
-    // Auto-resume session if already logged in
     const savedUser = sessionStorage.getItem("np_pamgarh_user");
     if (savedUser) {
       currentUser = JSON.parse(savedUser);
