@@ -822,10 +822,10 @@
     };
   </script>
 
-  <!-- Firebase Live Sync (3-PC Real-Time Database) -->
+  <!-- Firebase Realtime Database Live Sync (3-PC Auto Sync) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getDatabase, ref, set, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCjewrES1rAcaVepnw4xXNGalKlD8DkpHM",
@@ -839,53 +839,75 @@
 
     try {
       const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
+      const rtdb = getDatabase(app);
 
       window.cloudSaveEntry = async function(editId, data) {
-        if (editId) await updateDoc(doc(db, "cheque_entries", editId), data);
-        else await addDoc(collection(db, "cheque_entries"), data);
+        if (editId) {
+          await update(ref(rtdb, "cheque_entries/" + editId), data);
+        } else {
+          const newRef = push(ref(rtdb, "cheque_entries"));
+          await set(newRef, data);
+        }
       };
 
       window.cloudDeleteEntry = async function(id) {
-        await deleteDoc(doc(db, "cheque_entries", id));
+        await remove(ref(rtdb, "cheque_entries/" + id));
       };
 
       window.cloudAddMaster = async function(colName, val) {
-        await addDoc(collection(db, colName), { name: val });
+        const newRef = push(ref(rtdb, colName));
+        await set(newRef, { name: val });
       };
 
       window.cloudDeleteMaster = async function(colName, id) {
-        await deleteDoc(doc(db, colName, id));
+        await remove(ref(rtdb, colName + "/" + id));
       };
 
       window.startCloudSync = function() {
         const statusEl = document.getElementById("syncStatus");
 
-        const q = query(collection(db, "cheque_entries"), orderBy("date", "desc"));
-        onSnapshot(q, (snapshot) => {
-          window.allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        onValue(ref(rtdb, ".info/connected"), (snap) => {
+          if (snap.val() === true) {
+            statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
+            statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold border border-emerald-300";
+          } else {
+            statusEl.textContent = "कनेक्ट हो रहा है...";
+            statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-bold border border-amber-200";
+          }
+        });
+
+        onValue(ref(rtdb, "cheque_entries"), (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            window.allEntries = Object.keys(val).map(key => ({ id: key, ...val[key] }))
+              .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          } else {
+            window.allEntries = [];
+          }
           window.saveLocal();
-          statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
-          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-bold border border-emerald-300";
           window.renderTable();
         }, (err) => {
           console.error(err);
-          statusEl.textContent = "सिंक त्रुटि - इंटरनेट जांचें";
+          statusEl.textContent = "सिंक त्रुटि - Rules जांचें";
           statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-100 text-red-800 font-bold border border-red-300";
         });
 
-        onSnapshot(collection(db, "master_payees"), (snapshot) => {
-          if (!snapshot.empty) {
-            window.payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a, b) => a.name.localeCompare(b.name));
+        onValue(ref(rtdb, "master_payees"), (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            window.payeeMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
+              .sort((a, b) => a.name.localeCompare(b.name));
             window.saveLocal();
             window.updateDropdowns();
             window.renderMasterList("payeeList", window.payeeMaster, "master_payees");
           }
         });
 
-        onSnapshot(collection(db, "master_heads"), (snapshot) => {
-          if (!snapshot.empty) {
-            window.headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a, b) => a.name.localeCompare(b.name));
+        onValue(ref(rtdb, "master_heads"), (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            window.headMaster = Object.keys(val).map(key => ({ id: key, name: val[key].name }))
+              .sort((a, b) => a.name.localeCompare(b.name));
             window.saveLocal();
             window.updateDropdowns();
             window.renderMasterList("headList", window.headMaster, "master_heads");
@@ -897,7 +919,7 @@
         window.startCloudSync();
       }
     } catch (e) {
-      console.error("Firebase init failed:", e);
+      console.error("Firebase RTDB init failed:", e);
     }
   </script>
 </body>
