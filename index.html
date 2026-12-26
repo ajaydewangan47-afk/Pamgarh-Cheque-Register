@@ -1,927 +1,1233 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
-      background-color: #f1f5f9;
-      color: #1e293b;
-    }
-    .font-num {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
-    }
-    @media print {
-      .no-print { display: none !important; }
-      body { background-color: #ffffff !important; padding: 0 !important; }
-      .print-container { box-shadow: none !important; border: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-      table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
-      th, td { border: 1px solid #000 !important; padding: 5px 6px !important; color: #000 !important; background: transparent !important; }
-      thead { background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact; }
-      .print-header-only { display: block !important; text-align: center; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 8px; }
-      .print-signatures { display: flex !important; justify-content: space-between; margin-top: 60px; padding: 0 30px; font-weight: 700; color: #000; }
-    }
-    .print-signatures, .print-header-only { display: none; }
-  </style>
-</head>
-<body class="min-h-screen">
-
-  <div id="welcomeToast" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl border-b-4 border-emerald-500 flex items-center gap-3">
-    <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">✓</span>
-    <span id="welcomeToastText" class="font-bold text-base md:text-lg tracking-wide"></span>
-  </div>
-
-  <!-- लॉगिन स्क्रीन -->
-  <div id="loginScreen" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="h-2 bg-gradient-to-r from-orange-500 via-white to-emerald-600"></div>
-      <div class="p-8">
-        <div class="flex flex-col items-center text-center mb-6">
-          <div class="w-16 h-16 rounded-2xl bg-blue-50 border-2 border-blue-200 flex items-center justify-center text-blue-800 shadow-sm mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 13h.01M15 13h.01" />
-            </svg>
-          </div>
-          <h2 class="text-2xl font-extrabold text-slate-900">कार्यालय नगर पंचायत पामगढ़</h2>
-          <p class="text-sm font-bold text-orange-700 mt-0.5">जिला जांजगीर-चांपा (छ.ग.)</p>
-          <span class="mt-2 inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold border border-blue-200">डिजिटल चेक पंजी पोर्टल</span>
-        </div>
-
-        <form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">यूज़र आईडी (User ID)</label>
-            <input type="text" id="loginUserId" autocomplete="off" placeholder="यूज़र आईडी दर्ज करें"
-              class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">पासवर्ड (Password)</label>
-            <div class="relative">
-              <input type="password" id="loginPassword" autocomplete="new-password" placeholder="पासवर्ड दर्ज करें"
-                class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 font-medium" />
-              <button type="button" onclick="togglePasswordVisibility()" title="पासवर्ड देखें / छिपाएं"
-                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-500 hover:text-blue-700 focus:outline-none">
-                <svg id="eyeOpenIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <svg id="eyeClosedIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" id="loginSubmitBtn"
-            class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-700/20 text-base cursor-pointer">
-            पोर्टल में प्रवेश करें →
-          </button>
-        </form>
-
-        <p id="loginError" class="text-red-600 text-sm font-semibold mt-4 text-center hidden bg-red-50 py-2 px-3 rounded-lg border border-red-200"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- मुख्य एप्लीकेशन -->
-  <div id="appContainer" class="max-w-[1680px] w-[97%] mx-auto py-4 hidden print-container">
-
-    <div class="print-header-only">
-      <h1 style="font-size: 20px; font-weight: 800; margin: 0;">कार्यालय नगर पंचायत पामगढ़, जिला जांजगीर-चांपा (छ.ग.)</h1>
-      <h2 style="font-size: 16px; font-weight: 700; margin: 4px 0 0 0;">चेक पंजी (Cheque Register)</h2>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 px-5 py-3.5 mb-5 flex flex-wrap items-center justify-between gap-4 no-print border-t-4 border-t-blue-700">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-800 text-white flex items-center justify-center shadow-md shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 13h.01M15 13h.01" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight">कार्यालय नगर पंचायत पामगढ़</h1>
-            <span class="px-3 py-0.5 rounded-full bg-blue-100 text-blue-900 text-xs md:text-sm font-extrabold border border-blue-200">चेक पंजी</span>
-          </div>
-          <p class="text-xs md:text-sm font-bold text-orange-700">जिला जांजगीर-चांपा (छ.ग.)</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span id="welcomeHeaderBanner" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs md:text-sm font-bold"></span>
-        <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-xl bg-blue-50 text-blue-800 border border-blue-200 font-semibold">
-          लोकल ऑटो-सेव चालू
-        </span>
-        <button type="button" onclick="doLogout()" class="text-xs md:text-sm bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 px-3.5 py-1.5 rounded-xl font-bold transition">
-          लॉगआउट
-        </button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5 no-print">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-600 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-slate-500">कुल जारी चेक (संख्या)</p>
-          <p id="statTotalCount" class="text-2xl md:text-3xl font-extrabold text-slate-800 mt-1 font-num">0</p>
-        </div>
-        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-lg">#</div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-indigo-600 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-slate-500">कुल व्हाउचर राशि</p>
-          <p id="statTotalAmount" class="text-2xl md:text-3xl font-extrabold text-indigo-700 mt-1 font-num">₹ 0.00</p>
-        </div>
-        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">₹</div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-600 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-slate-500">कुल क्लियर (Cleared) राशि</p>
-          <p id="statClearedAmount" class="text-2xl md:text-3xl font-extrabold text-emerald-700 mt-1 font-num">₹ 0.00</p>
-        </div>
-        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">✓</div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-amber-500 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-bold text-slate-500">लंबित (Pending) चेक / राशि</p>
-          <p id="statPendingInfo" class="text-xl md:text-2xl font-extrabold text-amber-600 mt-1 font-num">0 (₹ 0.00)</p>
-        </div>
-        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">⏳</div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="switchTab('register')" id="tabBtnRegister" class="px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition">
-          चेक पंजी (Register)
-        </button>
-        <button type="button" onclick="switchTab('payeeMaster')" id="tabBtnPayeeMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          भुगतान मास्टर (Payee)
-        </button>
-        <button type="button" onclick="switchTab('headMaster')" id="tabBtnHeadMaster" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          मद मास्टर (Head)
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openEntryModal()" class="bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-md flex items-center gap-1.5 transition">
-          <span class="text-lg leading-none">+</span> नई चेक एंट्री जोड़ें
-        </button>
-        <button type="button" onclick="exportCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-          Excel / CSV
-        </button>
-        <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-          प्रिंट / PDF
-        </button>
-        <button type="button" onclick="downloadBackup()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-          JSON बैकअप
-        </button>
-        <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer transition">
-          JSON रिस्टोर
-          <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
-        </label>
-      </div>
-    </div>
-
-    <div id="tabRegister">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5 no-print">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">दिनांक से (From)</label>
-            <input type="date" id="filterFromDate" onchange="renderTable()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">दिनांक तक (To)</label>
-            <input type="date" id="filterToDate" onchange="renderTable()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">मद के अनुसार फ़िल्टर</label>
-            <select id="filterHead" onchange="renderTable()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500">
-              <option value="All">सभी मद (All Heads)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">स्टेटस फ़िल्टर</label>
-            <select id="filterStatus" onchange="renderTable()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500">
-              <option value="All">सभी (All)</option>
-              <option value="Pending">Pending (लंबित)</option>
-              <option value="Cleared">Cleared (क्लियर)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">खोजें (Search)</label>
-            <input type="text" id="filterSearch" oninput="renderTable()" placeholder="चेक नं., नाम, व्हाउचर..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <button type="button" onclick="clearFilters()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-xl text-sm transition">
-              फ़िल्टर रीसेट
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm md:text-base">
-            <thead class="bg-slate-800 text-white text-xs md:text-sm uppercase tracking-wider">
-              <tr>
-                <th class="p-3.5 border-r border-slate-700">क्र.</th>
-                <th class="p-3.5 border-r border-slate-700">दिनांक</th>
-                <th class="p-3.5 border-r border-slate-700">व्हाउचर क्र.</th>
-                <th class="p-3.5 border-r border-slate-700">मद का नाम</th>
-                <th class="p-3.5 border-r border-slate-700">भुगतान जिसे दिया गया</th>
-                <th class="p-3.5 border-r border-slate-700">भुगतान का विवरण</th>
-                <th class="p-3.5 border-r border-slate-700 text-right">व्हाउचर रकम (₹)</th>
-                <th class="p-3.5 border-r border-slate-700">चेक क्रमांक</th>
-                <th class="p-3.5 border-r border-slate-700 text-center">स्टेटस</th>
-                <th class="p-3.5">रिमार्क</th>
-              </tr>
-            </thead>
-            <tbody id="ledgerTableBody" class="divide-y divide-slate-200 text-sm">
-              <tr>
-                <td colspan="10" class="p-8 text-center text-slate-500 font-medium">कोई रिकॉर्ड नहीं मिला। ऊपर "+ नई चेक एंट्री जोड़ें" बटन पर क्लिक करें।</td>
-              </tr>
-            </tbody>
-            <tfoot class="bg-blue-50/80 font-extrabold border-t-2 border-slate-300 text-slate-900">
-              <tr>
-                <td colspan="6" class="p-3.5 text-right border-r border-slate-200">कुल योग (Filtered Total):</td>
-                <td class="p-3.5 text-right border-r border-slate-200 text-blue-900 font-num text-base">₹ <span id="tableTotalAmount">0.00</span></td>
-                <td colspan="3" class="p-3.5"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
-
-      <div class="print-signatures">
-        <div class="text-center">
-          <p>लेखापाल</p>
-          <p style="font-size: 12px; font-weight: 500;">नगर पंचायत पामगढ़</p>
-        </div>
-        <div class="text-center">
-          <p>मुख्य नगरपालिका अधिकारी</p>
-          <p style="font-size: 12px; font-weight: 500;">नगर पंचायत पामगढ़</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="tabPayeeMaster" class="hidden no-print">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-2xl mx-auto">
-        <h3 class="text-lg font-extrabold text-slate-800 mb-4">भुगतान प्राप्तकर्ता (Payee) मास्टर डेटा</h3>
-        <div class="flex gap-2 mb-4">
-          <input type="text" id="newPayeeInput" placeholder="नया फर्म / व्यक्ति / एजेंसी का नाम लिखें" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium" />
-          <button type="button" onclick="addMasterItem('payees', 'newPayeeInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
-        </div>
-        <ul id="payeeList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></ul>
-      </div>
-    </div>
-
-    <div id="tabHeadMaster" class="hidden no-print">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 max-w-2xl mx-auto">
-        <h3 class="text-lg font-extrabold text-slate-800 mb-4">मद का नाम (Head of Account) मास्टर डेटा</h3>
-        <div class="flex gap-2 mb-4">
-          <input type="text" id="newHeadInput" placeholder="नया मद का नाम लिखें (जैसे: चुंगी क्षतिपूर्ति, अधोसंरचना, 15वां वित्त)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium" />
-          <button type="button" onclick="addMasterItem('heads', 'newHeadInput')" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">+ जोड़ें</button>
-        </div>
-        <ul id="headList" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></ul>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- मोडल: नई चेक एंट्री / एडिट फॉर्म -->
-  <div id="entryModal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center z-50 p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200">
-      <div class="bg-gradient-to-r from-blue-800 to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
-        <h3 id="formTitle" class="text-lg font-extrabold">नई चेक एंट्री दर्ज करें</h3>
-        <button type="button" onclick="closeEntryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold text-lg">✕</button>
-      </div>
-
-      <form id="chequeForm" onsubmit="saveEntry(event)" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <input type="hidden" id="editDocId" value="" />
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">दिनांक *</label>
-          <input type="date" id="entryDate" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">व्हाउचर क्रमांक *</label>
-          <input type="text" id="voucherNo" required placeholder="उदा. 105" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-slate-600">मद का नाम *</label>
-            <button type="button" onclick="quickAddMaster('heads')" class="text-[11px] font-bold text-blue-700 hover:underline">+ नया मद जोड़ें</button>
-          </div>
-          <select id="headName" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600">
-            <option value="">-- मद चुनें --</option>
-          </select>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-xs font-bold text-slate-600">भुगतान जिसे दिया गया *</label>
-            <button type="button" onclick="quickAddMaster('payees')" class="text-[11px] font-bold text-blue-700 hover:underline">+ नया नाम जोड़ें</button>
-          </div>
-          <select id="paidTo" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600">
-            <option value="">-- नाम चुनें --</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="block text-xs font-bold text-slate-600 mb-1">भुगतान का विवरण *</label>
-          <input type="text" id="paymentDetails" required placeholder="कार्य / सामग्री का विवरण दर्ज करें" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">व्हाउचर रकम (₹) *</label>
-          <input type="number" step="0.01" id="voucherAmount" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold font-num focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">चेक क्रमांक *</label>
-          <input type="text" id="chequeNo" required placeholder="उदा. 458921" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold font-num focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">चेक स्टेटस *</label>
-          <select id="chequeStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:ring-2 focus:ring-blue-600">
-            <option value="Pending">Pending (लंबित)</option>
-            <option value="Cleared">Cleared (क्लियर)</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-3">
-          <label class="block text-xs font-bold text-slate-600 mb-1">रिमार्क</label>
-          <input type="text" id="remark" placeholder="विशेष टिप्पणी (वैकल्पिक)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-600" />
-        </div>
-
-        <div class="md:col-span-3 flex items-center justify-between gap-3 pt-4 border-t border-slate-200">
-          <div>
-            <button type="button" id="modalDeleteBtn" onclick="deleteCurrentEntry()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-4 py-2.5 rounded-xl text-sm transition">
-              🗑 एंट्री डिलीट करें
-            </button>
-          </div>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="closeEntryModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2.5 rounded-xl text-sm transition">
-              रद्द करें (Cancel)
-            </button>
-            <button type="submit" id="submitBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md transition">
-              ✓ एंट्री सेव करें
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- मुख्य लॉगिन और UI स्क्रिप्ट -->
-  <script>
-    var OFFICE_USERS = {
-      "admin": {
-        pass: "pamgarh@123",
-        name: "Account Section",
-        welcomeMsg: "Welcome Nagar Panchayat Pamgarh Account Section"
-      },
-      "operator1": {
-        pass: "op1@2026",
-        name: "Ajay",
-        welcomeMsg: "Welcome Ajay"
-      },
-      "operator2": {
-        pass: "op2@2026",
-        name: "Himanshu",
-        welcomeMsg: "Welcome Himanshu"
-      }
-    };
-
-    var DEFAULT_HEADS = [
-      { id: "h1", name: "चुंगी क्षतिपूर्ति" },
-      { id: "h2", name: "15वां वित्त आयोग" },
-      { id: "h3", name: "अधोसंरचना विकास निधि" },
-      { id: "h4", name: "स्वच्छ भारत मिशन" },
-      { id: "h5", name: "सामान्य निधि (General Fund)" }
-    ];
-
-    var DEFAULT_PAYEES = [
-      { id: "p1", name: "स्वयं / वेतन भुगतान" },
-      { id: "p2", name: "विद्युत विभाग (CSPDCL)" }
-    ];
-
-    window.allEntries = JSON.parse(localStorage.getItem("np_pamgarh_entries") || "[]");
-    var storedPayees = JSON.parse(localStorage.getItem("np_pamgarh_payees") || "null");
-    var storedHeads = JSON.parse(localStorage.getItem("np_pamgarh_heads") || "null");
-
-    window.payeeMaster = (storedPayees && storedPayees.length > 0) ? storedPayees : DEFAULT_PAYEES;
-    window.headMaster = (storedHeads && storedHeads.length > 0) ? storedHeads : DEFAULT_HEADS;
-    window.currentUser = null;
-    window.fbHooks = null;
-
-    function togglePasswordVisibility() {
-      var pwdInput = document.getElementById("loginPassword");
-      var eyeOpen = document.getElementById("eyeOpenIcon");
-      var eyeClosed = document.getElementById("eyeClosedIcon");
-      if (pwdInput.type === "password") {
-        pwdInput.type = "text";
-        eyeOpen.classList.add("hidden");
-        eyeClosed.classList.remove("hidden");
-      } else {
-        pwdInput.type = "password";
-        eyeOpen.classList.remove("hidden");
-        eyeClosed.classList.add("hidden");
-      }
-    }
-
-    function triggerWelcomeMessage(msg, isFreshLogin) {
-      document.getElementById("welcomeHeaderBanner").textContent = msg;
-      if (isFreshLogin) {
-        var toast = document.getElementById("welcomeToast");
-        document.getElementById("welcomeToastText").textContent = msg;
-        toast.classList.remove("hidden");
-        setTimeout(function() { toast.classList.add("hidden"); }, 4500);
-      }
-    }
-
-    function doLogin(event) {
-      if (event && event.preventDefault) {
-        event.preventDefault();
-      }
-      var rawUser = document.getElementById("loginUserId").value || "";
-      var rawPass = document.getElementById("loginPassword").value || "";
-      var userId = rawUser.trim().toLowerCase();
-      var pass = rawPass.trim();
-      var errEl = document.getElementById("loginError");
-
-      if (!userId || !pass) {
-        errEl.textContent = "कृपया यूज़र आईडी और पासवर्ड दोनों दर्ज करें।";
-        errEl.classList.remove("hidden");
-        return false;
-      }
-
-      if (OFFICE_USERS[userId] && OFFICE_USERS[userId].pass === pass) {
-        errEl.classList.add("hidden");
-        window.currentUser = {
-          id: userId,
-          name: OFFICE_USERS[userId].name,
-          welcomeMsg: OFFICE_USERS[userId].welcomeMsg
-        };
-        try {
-          sessionStorage.setItem("np_pamgarh_user", JSON.stringify(window.currentUser));
-        } catch (e) {}
-        showApp(true);
-      } else {
-        errEl.textContent = "गलत यूज़र आईडी या पासवर्ड! (ID: '" + userId + "', पासवर्ड अक्षर: " + pass.length + ")";
-        errEl.classList.remove("hidden");
-      }
-      return false;
-    }
-
-    function showApp(isFreshLogin) {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appContainer").classList.remove("hidden");
-      triggerWelcomeMessage(window.currentUser.welcomeMsg, isFreshLogin);
-      saveLocal();
-      updateDropdowns();
-      renderMasterList("payeeList", window.payeeMaster, "master_payees");
-      renderMasterList("headList", window.headMaster, "master_heads");
-      renderTable();
-      if (window.fbHooks && window.fbHooks.startSync) {
-        window.fbHooks.startSync();
-      }
-    }
-
-    function doLogout() {
-      try { sessionStorage.removeItem("np_pamgarh_user"); } catch (e) {}
-      location.reload();
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
-        localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
-        localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
-      } catch (e) {}
-    }
-
-    function updateDropdowns() {
-      var headSel = document.getElementById("headName");
-      var paidSel = document.getElementById("paidTo");
-      var filterHeadSel = document.getElementById("filterHead");
-      var curHead = headSel.value;
-      var curPaid = paidSel.value;
-      var curFilterHead = filterHeadSel.value;
-
-      headSel.innerHTML = '<option value="">-- मद चुनें --</option>' +
-        window.headMaster.map(function(h) { return '<option value="' + h.name + '">' + h.name + '</option>'; }).join("");
-      paidSel.innerHTML = '<option value="">-- नाम चुनें --</option>' +
-        window.payeeMaster.map(function(p) { return '<option value="' + p.name + '">' + p.name + '</option>'; }).join("");
-      filterHeadSel.innerHTML = '<option value="All">सभी मद (All Heads)</option>' +
-        window.headMaster.map(function(h) { return '<option value="' + h.name + '">' + h.name + '</option>'; }).join("");
-
-      headSel.value = curHead;
-      paidSel.value = curPaid;
-      filterHeadSel.value = curFilterHead || "All";
-    }
-
-    async function quickAddMaster(type) {
-      var label = type === 'heads' ? "नया मद का नाम लिखें:" : "नया भुगतान प्राप्तकर्ता (Payee) का नाम लिखें:";
-      var val = prompt(label);
-      if (!val || !val.trim()) return;
-      val = val.trim();
-      var colName = type === 'payees' ? 'master_payees' : 'master_heads';
-
-      if (window.fbHooks && window.fbHooks.isConnected) {
-        await window.fbHooks.addMaster(colName, val);
-      } else {
-        var list = type === 'payees' ? window.payeeMaster : window.headMaster;
-        if (!list.some(function(i) { return i.name === val; })) {
-          list.push({ id: Date.now().toString(), name: val });
-          list.sort(function(a, b) { return a.name.localeCompare(b.name); });
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>चेक पंजी - कार्यालय नगर पंचायत पामगढ़ (जिला जांजगीर-चांपा, छ.ग.)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
         }
-        saveLocal();
-        updateDropdowns();
-        renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
-      }
-      if (type === 'heads') {
-        document.getElementById("headName").value = val;
-      } else {
-        document.getElementById("paidTo").value = val;
-      }
-    }
-
-    async function addMasterItem(type, inputId) {
-      var input = document.getElementById(inputId);
-      var val = input.value.trim();
-      if (!val) return;
-      var colName = type === 'payees' ? 'master_payees' : 'master_heads';
-
-      if (window.fbHooks && window.fbHooks.isConnected) {
-        await window.fbHooks.addMaster(colName, val);
-      } else {
-        var list = type === 'payees' ? window.payeeMaster : window.headMaster;
-        list.push({ id: Date.now().toString(), name: val });
-        list.sort(function(a, b) { return a.name.localeCompare(b.name); });
-        saveLocal();
-        updateDropdowns();
-        renderMasterList(type === 'payees' ? "payeeList" : "headList", list, colName);
-      }
-      input.value = "";
-    }
-
-    async function deleteMasterItem(colName, id) {
-      if (!confirm("क्या आप वाकई इसे मास्टर लिस्ट से हटाना चाहते हैं?")) return;
-      if (window.fbHooks && window.fbHooks.isConnected) {
-        await window.fbHooks.deleteDocById(colName, id);
-      } else {
-        if (colName === 'master_payees') window.payeeMaster = window.payeeMaster.filter(function(i) { return i.id !== id; });
-        else window.headMaster = window.headMaster.filter(function(i) { return i.id !== id; });
-        saveLocal();
-        updateDropdowns();
-        renderMasterList(colName === 'master_payees' ? "payeeList" : "headList", colName === 'master_payees' ? window.payeeMaster : window.headMaster, colName);
-      }
-    }
-
-    function renderMasterList(ulId, items, colName) {
-      var ul = document.getElementById(ulId);
-      if (items.length === 0) {
-        ul.innerHTML = '<li class="p-4 text-sm text-slate-500 text-center">कोई डेटा नहीं है</li>';
-        return;
-      }
-      ul.innerHTML = items.map(function(item) {
-        return '<li class="flex justify-between items-center p-3.5 text-sm hover:bg-slate-50 font-medium">' +
-          '<span>' + item.name + '</span>' +
-          '<button type="button" onclick="deleteMasterItem(\'' + colName + '\', \'' + item.id + '\')" class="text-rose-600 hover:underline text-xs font-bold">हटाएं</button>' +
-        '</li>';
-      }).join("");
-    }
-
-    function openEntryModal() {
-      resetForm();
-      updateDropdowns();
-      var modal = document.getElementById("entryModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeEntryModal() {
-      var modal = document.getElementById("entryModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      resetForm();
-    }
-
-    async function saveEntry(e) {
-      e.preventDefault();
-      var editId = document.getElementById("editDocId").value;
-      var chequeNo = document.getElementById("chequeNo").value.trim();
-
-      var duplicate = window.allEntries.find(function(item) { return item.chequeNo === chequeNo && item.id !== editId; });
-      if (duplicate) {
-        var proceed = confirm('चेतावनी: चेक क्रमांक "' + chequeNo + '" पहले से दर्ज है (दिनांक: ' + duplicate.date + ', राशि: ₹' + duplicate.voucherAmount + ')। क्या आप फिर भी इसे सेव करना चाहते हैं?');
-        if (!proceed) return;
-      }
-
-      var data = {
-        date: document.getElementById("entryDate").value,
-        voucherNo: document.getElementById("voucherNo").value.trim(),
-        headName: document.getElementById("headName").value,
-        paidTo: document.getElementById("paidTo").value,
-        paymentDetails: document.getElementById("paymentDetails").value.trim(),
-        voucherAmount: parseFloat(document.getElementById("voucherAmount").value) || 0,
-        chequeNo: chequeNo,
-        status: document.getElementById("chequeStatus").value,
-        remark: document.getElementById("remark").value.trim(),
-        enteredBy: window.currentUser ? window.currentUser.name : "unknown",
-        updatedAt: new Date().toISOString()
-      };
-
-      if (window.fbHooks && window.fbHooks.isConnected) {
-        await window.fbHooks.saveEntry(editId, data);
-      } else {
-        if (editId) {
-          var idx = window.allEntries.findIndex(function(item) { return item.id === editId; });
-          if (idx > -1) window.allEntries[idx] = Object.assign({ id: editId }, data);
-        } else {
-          window.allEntries.unshift(Object.assign({ id: Date.now().toString() }, data));
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        saveLocal();
-        renderTable();
-      }
-      closeEntryModal();
-    }
-
-    function editEntry(id) {
-      var item = window.allEntries.find(function(e) { return e.id === id; });
-      if (!item) return;
-      updateDropdowns();
-      document.getElementById("editDocId").value = item.id;
-      document.getElementById("entryDate").value = item.date;
-      document.getElementById("voucherNo").value = item.voucherNo;
-      document.getElementById("headName").value = item.headName;
-      document.getElementById("paidTo").value = item.paidTo;
-      document.getElementById("paymentDetails").value = item.paymentDetails;
-      document.getElementById("voucherAmount").value = item.voucherAmount;
-      document.getElementById("chequeNo").value = item.chequeNo;
-      document.getElementById("chequeStatus").value = item.status;
-      document.getElementById("remark").value = item.remark || "";
-
-      document.getElementById("formTitle").textContent = "चेक एंट्री संपादित / डिलीट करें";
-      document.getElementById("submitBtn").textContent = "✓ अपडेट सेव करें";
-      document.getElementById("modalDeleteBtn").classList.remove("hidden");
-
-      var modal = document.getElementById("entryModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    async function deleteCurrentEntry() {
-      var id = document.getElementById("editDocId").value;
-      if (!id) return;
-      if (!confirm("क्या आप वाकई इस चेक एंट्री को स्थायी रूप से डिलीट करना चाहते हैं?")) return;
-      if (window.fbHooks && window.fbHooks.isConnected) {
-        await window.fbHooks.deleteDocById("cheque_entries", id);
-      } else {
-        window.allEntries = window.allEntries.filter(function(item) { return item.id !== id; });
-        saveLocal();
-        renderTable();
-      }
-      closeEntryModal();
-    }
-
-    function resetForm() {
-      document.getElementById("chequeForm").reset();
-      document.getElementById("editDocId").value = "";
-      document.getElementById("formTitle").textContent = "नई चेक एंट्री दर्ज करें";
-      document.getElementById("submitBtn").textContent = "✓ एंट्री सेव करें";
-      document.getElementById("modalDeleteBtn").classList.add("hidden");
-    }
-
-    function renderTable() {
-      var fromDate = document.getElementById("filterFromDate").value;
-      var toDate = document.getElementById("filterToDate").value;
-      var headFilter = document.getElementById("filterHead").value;
-      var statusFilter = document.getElementById("filterStatus").value;
-      var search = document.getElementById("filterSearch").value.toLowerCase();
-
-      var filtered = window.allEntries.filter(function(item) {
-        if (fromDate && item.date < fromDate) return false;
-        if (toDate && item.date > toDate) return false;
-        if (headFilter !== "All" && item.headName !== headFilter) return false;
-        if (statusFilter !== "All" && item.status !== statusFilter) return false;
-        if (search) {
-          var text = (item.voucherNo + " " + item.headName + " " + item.paidTo + " " + item.paymentDetails + " " + item.chequeNo + " " + item.remark).toLowerCase();
-          if (text.indexOf(search) === -1) return false;
+        /* Header */
+        .header {
+            background-color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 12px;
         }
-        return true;
-      });
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-box {
+            width: 44px;
+            height: 44px;
+            background-color: #1d4ed8;
+            color: #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .title-area h1 {
+            font-size: 19px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge-blue {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .title-area p {
+            font-size: 13px;
+            color: #c2410c;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+        .pill-user {
+            background-color: #ecfdf5;
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+        .pill-status {
+            background-color: #f8fafc;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .pill-cloud {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+            cursor: pointer;
+        }
+        .pill-cloud.connected {
+            background-color: #ecfdf5;
+            color: #047857;
+            border-color: #6ee7b7;
+        }
+        .pill-cloud.error {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .btn-logout {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-logout:hover { background-color: #fee2e2; }
 
-      var totalAmt = 0, clearedAmt = 0, pendingAmt = 0, pendingCount = 0;
-      window.allEntries.forEach(function(item) {
-        var amt = Number(item.voucherAmount) || 0;
-        totalAmt += amt;
-        if (item.status === "Cleared") clearedAmt += amt;
-        else { pendingAmt += amt; pendingCount++; }
-      });
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            flex: 1;
+        }
 
-      document.getElementById("statTotalCount").textContent = window.allEntries.length;
-      document.getElementById("statTotalAmount").textContent = "₹ " + totalAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-      document.getElementById("statClearedAmount").textContent = "₹ " + clearedAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-      document.getElementById("statPendingInfo").textContent = pendingCount + " (₹ " + pendingAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + ")";
+        /* Summary Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            border-left-width: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .card-slate { border-left-color: #475569; }
+        .card-blue { border-left-color: #2563eb; }
+        .card-green { border-left-color: #16a34a; }
+        .card-amber { border-left-color: #d97706; }
 
-      var tbody = document.getElementById("ledgerTableBody");
-      var filteredTotal = 0;
+        .card-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .card-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+        .val-slate { color: #0f172a; }
+        .val-blue { color: #1d4ed8; }
+        .val-green { color: #15803d; }
+        .val-amber { color: #b45309; }
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-500 font-medium">कोई रिकॉर्ड नहीं मिला</td></tr>';
-        document.getElementById("tableTotalAmount").textContent = "0.00";
-        return;
-      }
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .icon-slate { background: #f1f5f9; color: #475569; }
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-green { background: #f0fdf4; color: #16a34a; }
+        .icon-amber { background: #fffbeb; color: #d97706; }
 
-      tbody.innerHTML = filtered.map(function(item, idx) {
-        var amt = Number(item.voucherAmount) || 0;
-        filteredTotal += amt;
-        var badgeClass = item.status === "Cleared"
-          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-          : "bg-amber-100 text-amber-800 border-amber-300";
+        /* Action Bar */
+        .action-bar {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+        .tab-btn:not(.active):hover { background-color: #f1f5f9; }
 
-        return '<tr onclick="editEntry(\'' + item.id + '\')" title="एडिट या डिलीट करने के लिए पंक्ति पर क्लिक करें" class="hover:bg-blue-50/70 cursor-pointer transition">' +
-          '<td class="p-3 border-r border-slate-200 font-num text-slate-600">' + (idx + 1) + '</td>' +
-          '<td class="p-3 border-r border-slate-200 whitespace-nowrap font-num">' + item.date + '</td>' +
-          '<td class="p-3 border-r border-slate-200 font-bold font-num">' + item.voucherNo + '</td>' +
-          '<td class="p-3 border-r border-slate-200"><span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 text-xs font-bold border border-indigo-100">' + item.headName + '</span></td>' +
-          '<td class="p-3 border-r border-slate-200 font-bold text-slate-800">' + item.paidTo + '</td>' +
-          '<td class="p-3 border-r border-slate-200 text-slate-700">' + item.paymentDetails + '</td>' +
-          '<td class="p-3 border-r border-slate-200 text-right font-extrabold font-num text-slate-900">' + amt.toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</td>' +
-          '<td class="p-3 border-r border-slate-200 font-bold font-num text-blue-900">' + item.chequeNo + '</td>' +
-          '<td class="p-3 border-r border-slate-200 text-center"><span class="px-2.5 py-1 text-xs font-extrabold rounded-full border ' + badgeClass + '">' + item.status + '</span></td>' +
-          '<td class="p-3 text-xs text-slate-600">' + (item.remark || "-") + '</td>' +
-        '</tr>';
-      }).join("");
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn-primary { background-color: #1d4ed8; }
+        .btn-emerald { background-color: #059669; }
+        .btn-dark { background-color: #1e293b; }
+        .btn-amber { background-color: #d97706; }
+        .btn-indigo { background-color: #4f46e5; }
+        .btn-cyan { background-color: #0284c7; }
 
-      document.getElementById("tableTotalAmount").textContent = filteredTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    }
+        /* Filter Section */
+        .filter-box {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 16px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1e293b;
+            background-color: #ffffff;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        .btn-reset {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: #e2e8f0;
+            color: #334155;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-reset:hover { background-color: #cbd5e1; }
 
-    function clearFilters() {
-      document.getElementById("filterFromDate").value = "";
-      document.getElementById("filterToDate").value = "";
-      document.getElementById("filterHead").value = "All";
-      document.getElementById("filterStatus").value = "All";
-      document.getElementById("filterSearch").value = "";
-      renderTable();
-    }
+        /* Table Container */
+        .table-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+        thead {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+        th {
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #334155;
+        }
+        tbody tr:hover { background-color: #f8fafc; }
+        .empty-row td {
+            text-align: center;
+            padding: 36px 16px;
+            color: #64748b;
+            font-size: 14px;
+        }
+        tfoot tr {
+            background-color: #f8fafc;
+            font-weight: 700;
+        }
+        .status-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-cleared { background-color: #dcfce7; color: #15803d; }
+        .status-pending { background-color: #fef3c7; color: #b45309; }
+        .status-cancelled { background-color: #fee2e2; color: #b91c1c; }
 
-    function switchTab(tab) {
-      document.getElementById("tabRegister").classList.toggle("hidden", tab !== 'register');
-      document.getElementById("tabPayeeMaster").classList.toggle("hidden", tab !== 'payeeMaster');
-      document.getElementById("tabHeadMaster").classList.toggle("hidden", tab !== 'headMaster');
+        /* Masters View */
+        .master-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .master-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .master-list { list-style: none; }
+        .master-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
 
-      var activeClass = "px-4 py-2 rounded-xl font-bold text-sm bg-blue-700 text-white shadow-sm transition";
-      var inactiveClass = "px-4 py-2 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 620px;
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .modal-grid .full { grid-column: 1 / -1; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .btn-del {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .btn-edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        .info-note {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        .error-log {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 10px;
+            display: none;
+        }
 
-      document.getElementById("tabBtnRegister").className = tab === 'register' ? activeClass : inactiveClass;
-      document.getElementById("tabBtnPayeeMaster").className = tab === 'payeeMaster' ? activeClass : inactiveClass;
-      document.getElementById("tabBtnHeadMaster").className = tab === 'headMaster' ? activeClass : inactiveClass;
-    }
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 14px 16px;
+            margin-top: auto;
+            background-color: #ffffff;
+            border-top: 1px solid #cbd5e1;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+        }
 
-    function exportCSV() {
-      var csv = "﻿दिनांक,व्हाउचर क्रमांक,मद का नाम,भुगतान जिसे दिया गया,भुगतान का विवरण,व्हाउचर रकम,चेक क्रमांक,स्टेटस,रिमार्क,ऑपरेटर\n";
-      window.allEntries.forEach(function(r) {
-        csv += '"' + r.date + '","' + r.voucherNo + '","' + r.headName + '","' + r.paidTo + '","' + r.paymentDetails + '","' + r.voucherAmount + '","' + r.chequeNo + '","' + r.status + '","' + (r.remark || '') + '","' + (r.enteredBy || '') + '"\n';
-      });
-      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "Cheque_Panji_Pamgarh_" + new Date().toISOString().slice(0, 10) + ".csv";
-      link.click();
-    }
+        .hidden { display: none !important; }
 
-    function downloadBackup() {
-      var backupData = { exportedAt: new Date().toISOString(), entries: window.allEntries, payees: window.payeeMaster, heads: window.headMaster };
-      var blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "Backup_Cheque_Panji_" + new Date().toISOString().slice(0, 10) + ".json";
-      link.click();
-    }
-
-    function restoreBackup(event) {
-      var file = event.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = async function(e) {
-        try {
-          var data = JSON.parse(e.target.result);
-          if (!confirm("इस बैकअप फ़ाइल से " + (data.entries ? data.entries.length : 0) + " रिकॉर्ड्स रिस्टोर किए जाएंगे। क्या आप जारी रखना चाहते हैं?")) return;
-          if (window.fbHooks && window.fbHooks.isConnected) {
-            for (var i = 0; i < (data.entries || []).length; i++) {
-              var item = Object.assign({}, data.entries[i]);
-              delete item.id;
-              await window.fbHooks.saveEntry("", item);
+        @media print {
+            .header-right, .action-bar, .filter-box, .no-print {
+                display: none !important;
             }
-          } else {
-            window.allEntries = data.entries || [];
-            window.payeeMaster = data.payees || [];
-            window.headMaster = data.heads || [];
-            saveLocal();
-            updateDropdowns();
-            renderTable();
-          }
-          alert("बैकअप सफलतापूर्वक रिस्टोर हो गया!");
-        } catch (err) {
-          alert("अमान्य बैकअप फ़ाइल!");
+            body { background: #ffffff; }
+            .container { padding: 0; }
+            .table-card { border: none; box-shadow: none; }
         }
-      };
-      reader.readAsText(file);
-    }
+    </style>
+</head>
+<body>
 
-    try {
-      var savedUser = sessionStorage.getItem("np_pamgarh_user");
-      if (savedUser) {
-        window.currentUser = JSON.parse(savedUser);
-        showApp(false);
-      }
-    } catch (e) {}
-  </script>
+    <!-- Top Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo-box">🏛️</div>
+            <div class="title-area">
+                <h1>कार्यालय नगर पंचायत पामगढ़ <span class="badge-blue">चेक पंजी</span></h1>
+                <p>जिला जांजगीर-चांपा (छ.ग.)</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <span class="pill pill-user">Welcome Ajay</span>
+            <span class="pill pill-status" id="localStatusPill">लोकल ऑटो सेव चालू</span>
+            <button class="pill pill-cloud" id="cloudStatusBtn" onclick="openFirebaseModal()">🔄 सिंक जुड़ रहा है...</button>
+            <button class="btn-logout" onclick="alert('लॉगआउट सफल')">लॉगआउट</button>
+        </div>
+    </header>
 
-  <!-- Firebase Live Sync मॉड्यूल -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    <!-- Main Container -->
+    <main class="container">
 
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+        <!-- Summary Cards -->
+        <section class="cards-grid">
+            <div class="card card-slate">
+                <div>
+                    <div class="card-label">कुल जारी चेक (संख्या)</div>
+                    <div class="card-value val-slate" id="statTotalCount">0</div>
+                </div>
+                <div class="card-icon icon-slate">#</div>
+            </div>
+            <div class="card card-blue">
+                <div>
+                    <div class="card-label">कुल वाउचर राशि</div>
+                    <div class="card-value val-blue" id="statTotalAmount">₹ 0.00</div>
+                </div>
+                <div class="card-icon icon-blue">₹</div>
+            </div>
+            <div class="card card-green">
+                <div>
+                    <div class="card-label">कुल क्लियर (Cleared) राशि</div>
+                    <div class="card-value val-green" id="statClearedAmount">₹ 0.00</div>
+                </div>
+                <div class="card-icon icon-green">✓</div>
+            </div>
+            <div class="card card-amber">
+                <div>
+                    <div class="card-label">लंबित (Pending) चेक / राशि</div>
+                    <div class="card-value val-amber" id="statPendingInfo">0 (₹ 0.00)</div>
+                </div>
+                <div class="card-icon icon-amber">⏳</div>
+            </div>
+        </section>
 
-    const useFirebase = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
-    let db = null;
-    if (useFirebase) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    }
+        <!-- Navigation & Action Bar -->
+        <section class="action-bar">
+            <div class="tabs">
+                <button class="tab-btn active" id="tabRegister" onclick="switchTab('register')">चेक पंजी (Register)</button>
+                <button class="tab-btn" id="tabPayee" onclick="switchTab('payee')">भुगतान मास्टर (Payee)</button>
+                <button class="tab-btn" id="tabHead" onclick="switchTab('head')">मद मास्टर (Head)</button>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openEntryModal()">+ नई चेक एंट्री जोड़ें</button>
+                <button class="btn btn-emerald" onclick="exportCSV()">Excel / CSV</button>
+                <button class="btn btn-dark" onclick="window.print()">प्रिंट / PDF</button>
+                <button class="btn btn-amber" onclick="backupJSON()">JSON बैकअप</button>
+                <button class="btn btn-indigo" onclick="document.getElementById('restoreFile').click()">JSON रिस्टोर</button>
+                <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreJSON(event)">
+            </div>
+        </section>
 
-    window.fbHooks = {
-      isConnected: useFirebase,
-      startSync: function() {
-        if (!useFirebase) return;
-        const statusEl = document.getElementById("syncStatus");
-        const q = query(collection(db, "cheque_entries"), orderBy("date", "desc"));
-        onSnapshot(q, (snapshot) => {
-          window.allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          localStorage.setItem("np_pamgarh_entries", JSON.stringify(window.allEntries));
-          statusEl.textContent = "ऑनलाइन सिंक चालू (3-PC Live)";
-          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold";
-          renderTable();
-        }, () => {
-          statusEl.textContent = "सिंक त्रुटि - Config जांचें";
-          statusEl.className = "text-xs px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 font-bold";
-        });
+        <!-- Register View -->
+        <div id="viewRegister">
+            <!-- Filters -->
+            <section class="filter-box">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>दिनांक से (From)</label>
+                        <input type="date" id="filterFrom" class="form-control" onchange="renderTable()">
+                    </div>
+                    <div class="form-group">
+                        <label>दिनांक तक (To)</label>
+                        <input type="date" id="filterTo" class="form-control" onchange="renderTable()">
+                    </div>
+                    <div class="form-group">
+                        <label>मद के अनुसार फ़िल्टर</label>
+                        <select id="filterHead" class="form-control" onchange="renderTable()">
+                            <option value="">सभी मद (All Heads)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>स्टेटस फ़िल्टर</label>
+                        <select id="filterStatus" class="form-control" onchange="renderTable()">
+                            <option value="">सभी (All)</option>
+                            <option value="Cleared">Cleared (क्लियर)</option>
+                            <option value="Pending">Pending (लंबित)</option>
+                            <option value="Cancelled">Cancelled (निरस्त)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>खोजें (Search)</label>
+                        <input type="text" id="filterSearch" class="form-control" placeholder="चेक नं., नाम, वाउचर..." oninput="renderTable()">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn-reset" onclick="resetFilters()">फ़िल्टर रीसेट</button>
+                    </div>
+                </div>
+            </section>
 
-        onSnapshot(collection(db, "master_payees"), (snapshot) => {
-          if (snapshot.docs.length > 0) {
-            window.payeeMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-            localStorage.setItem("np_pamgarh_payees", JSON.stringify(window.payeeMaster));
-            updateDropdowns();
-            renderMasterList("payeeList", window.payeeMaster, "master_payees");
-          }
-        });
+            <!-- Data Table -->
+            <section class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>क्र.</th>
+                            <th>दिनांक</th>
+                            <th>वाउचर क्र.</th>
+                            <th>मद का नाम</th>
+                            <th>भुगतान जिसे दिया गया</th>
+                            <th>भुगतान का विवरण</th>
+                            <th style="text-align:right;">वाउचर रकम (₹)</th>
+                            <th>चेक क्रमांक</th>
+                            <th>स्टेटस</th>
+                            <th>रिमार्क</th>
+                            <th class="no-print">कार्य</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registerTableBody">
+                        <tr class="empty-row">
+                            <td colspan="11">कोई रिकॉर्ड नहीं मिला</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" style="text-align: right;">कुल योग (Filtered Total):</td>
+                            <td style="text-align: right; color: #1d4ed8;" id="filteredTotal">₹ 0.00</td>
+                            <td colspan="4"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+        </div>
 
-        onSnapshot(collection(db, "master_heads"), (snapshot) => {
-          if (snapshot.docs.length > 0) {
-            window.headMaster = snapshot.docs.map(d => ({ id: d.id, name: d.data().name })).sort((a,b) => a.name.localeCompare(b.name));
-            localStorage.setItem("np_pamgarh_heads", JSON.stringify(window.headMaster));
-            updateDropdowns();
-            renderMasterList("headList", window.headMaster, "master_heads");
-          }
-        });
-      },
-      saveEntry: async function(editId, data) {
-        if (editId) await updateDoc(doc(db, "cheque_entries", editId), data);
-        else await addDoc(collection(db, "cheque_entries"), data);
-      },
-      addMaster: async function(colName, val) {
-        await addDoc(collection(db, colName), { name: val });
-      },
-      deleteDocById: async function(colName, id) {
-        await deleteDoc(doc(db, colName, id));
-      }
-    };
+        <!-- Payee Master View -->
+        <div id="viewPayee" class="master-panel hidden">
+            <h3 style="margin-bottom: 12px;">भुगतान मास्टर (Payee Master)</h3>
+            <div class="master-form">
+                <input type="text" id="newPayeeInput" class="form-control" style="max-width: 360px;" placeholder="नया भुगतान प्राप्तकर्ता (Payee) का नाम लिखें...">
+                <button class="btn btn-primary" onclick="addMaster('payee')">+ जोड़ें</button>
+            </div>
+            <ul id="payeeList" class="master-list"></ul>
+        </div>
 
-    if (window.currentUser && useFirebase) {
-      window.fbHooks.startSync();
-    }
-  </script>
+        <!-- Head Master View -->
+        <div id="viewHead" class="master-panel hidden">
+            <h3 style="margin-bottom: 12px;">मद मास्टर (Head Master)</h3>
+            <div class="master-form">
+                <input type="text" id="newHeadInput" class="form-control" style="max-width: 360px;" placeholder="नया मद (Head) का नाम लिखें...">
+                <button class="btn btn-primary" onclick="addMaster('head')">+ जोड़ें</button>
+            </div>
+            <ul id="headList" class="master-list"></ul>
+        </div>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer>
+        Developed By कार्यालय नगर पंचायत पामगढ़ (जिला जांजगीर-चांपा, छ.ग.)
+    </footer>
+
+    <!-- Modal for New / Edit Cheque Entry -->
+    <div id="entryModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">नई चेक एंट्री जोड़ें</h3>
+                <button onclick="closeEntryModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
+            </div>
+            <form id="entryForm" onsubmit="saveEntry(event)">
+                <input type="hidden" id="editIndex" value="-1">
+                <div class="modal-grid">
+                    <div class="form-group">
+                        <label>दिनांक *</label>
+                        <input type="date" id="entryDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>वाउचर क्रमांक *</label>
+                        <input type="text" id="entryVoucher" class="form-control" placeholder="उदा. V-101" required>
+                    </div>
+                    <div class="form-group">
+                        <label>मद का नाम (Head) *</label>
+                        <select id="entryHead" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>भुगतान जिसे दिया गया (Payee) *</label>
+                        <select id="entryPayee" class="form-control" required></select>
+                    </div>
+                    <div class="form-group full">
+                        <label>भुगतान का विवरण *</label>
+                        <input type="text" id="entryDesc" class="form-control" placeholder="कार्य या सामग्री का विवरण" required>
+                    </div>
+                    <div class="form-group">
+                        <label>वाउचर रकम (₹) *</label>
+                        <input type="number" step="0.01" id="entryAmount" class="form-control" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>चेक क्रमांक *</label>
+                        <input type="text" id="entryChequeNo" class="form-control" placeholder="6 अंकों का चेक नं." required>
+                    </div>
+                    <div class="form-group">
+                        <label>स्टेटस *</label>
+                        <select id="entryStatus" class="form-control" required>
+                            <option value="Pending">Pending (लंबित)</option>
+                            <option value="Cleared">Cleared (क्लियर)</option>
+                            <option value="Cancelled">Cancelled (निरस्त)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>रिमार्क (वैकल्पिक)</label>
+                        <input type="text" id="entryRemark" class="form-control" placeholder="टिप्पणी">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-reset" style="width:auto;" onclick="closeEntryModal()">रद्द करें</button>
+                    <button type="submit" class="btn btn-primary">सुरक्षित करें (Save)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Firebase Sync Status & Manual Sync -->
+    <div id="firebaseModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>☁️ Real-Time Cloud Sync (Firebase)</h3>
+                <button onclick="closeFirebaseModal()" style="background:none; border:none; font-size:20px; cursor:pointer;">✕</button>
+            </div>
+            <div class="info-note">
+                आपका Firebase डेटाबेस URL इस फ़ाइल में पहले से जुड़ा हुआ है। यह हर 3 सेकंड में क्लाउड से नया डेटा जांचता है और कोई भी एंट्री करते ही तुरंत क्लाउड पर सेव करता है।
+            </div>
+            <form onsubmit="saveFirebaseConfig(event)">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Firebase Realtime Database URL *</label>
+                    <input type="url" id="fbDatabaseUrl" class="form-control" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>फाइल / रूम कोड (सभी कंप्यूटर में एक जैसा रखें)</label>
+                    <input type="text" id="fbRoomPath" class="form-control" required>
+                </div>
+                <div id="syncErrorBox" class="error-log"></div>
+                <div class="modal-footer" style="justify-content: space-between;">
+                    <button type="button" class="btn btn-emerald" onclick="forcePullNow()">⬇️ अभी डेटा सिंक करें</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-reset" style="width:auto;" onclick="closeFirebaseModal()">बंद करें</button>
+                        <button type="submit" class="btn btn-cyan">अपडेट एवं कनेक्ट करें</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pamgarh_cheque_register_v3';
+        const FB_CONFIG_KEY = 'pamgarh_fb_sync_config_v3';
+
+        // आपका पहले से जुड़ा हुआ Firebase Database URL
+        const DEFAULT_FB_CONFIG = {
+            url: 'https://pamgarh-cheque-register-default-rtdb.asia-southeast1.firebasedatabase.app',
+            path: 'pamgarh_cheque_register'
+        };
+
+        let appData = {
+            entries: [],
+            payees: ['सामान्य ठेकेदार / फर्म', 'विद्युत विभाग (CSPDCL)', 'कार्यालय व्यय'],
+            heads: ['15वां वित्त आयोग', 'मूलभूत सुविधा मद', 'चुंगी क्षतिपूर्ति मद', 'स्थापना एवं वेतन मद'],
+            updatedAt: 0
+        };
+
+        let fbConfig = { ...DEFAULT_FB_CONFIG };
+        let syncInterval = null;
+        let isSyncing = false;
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData.entries = parsed.entries || [];
+                    appData.payees = parsed.payees || appData.payees;
+                    appData.heads = parsed.heads || appData.heads;
+                    appData.updatedAt = parsed.updatedAt || 0;
+                } catch (e) {
+                    console.error('Local data error', e);
+                }
+            }
+
+            const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+            if (savedFb) {
+                try {
+                    const parsedFb = JSON.parse(savedFb);
+                    if (parsedFb && parsedFb.url) {
+                        fbConfig = parsedFb;
+                    }
+                } catch (e) {}
+            }
+
+            refreshDropdowns();
+            renderMasters();
+            renderTable();
+            startAutoPollingSync();
+        }
+
+        function saveData(pushToCloud = true) {
+            appData.updatedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (pushToCloud && fbConfig && fbConfig.url) {
+                pushDataToFirebase();
+            }
+        }
+
+        /* ================= RELIABLE POLLING + REST SYNC (WORKS EVERYWHERE) ================= */
+        function getFirebaseEndpoint() {
+            const cleanUrl = fbConfig.url.trim().replace(/\/+$/, '');
+            const cleanPath = (fbConfig.path || 'pamgarh_cheque_register').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            return `${cleanUrl}/${cleanPath}.json`;
+        }
+
+        function updateCloudStatusUI(state, labelText, errMsg = '') {
+            const btn = document.getElementById('cloudStatusBtn');
+            const errBox = document.getElementById('syncErrorBox');
+            btn.textContent = labelText;
+            btn.classList.remove('connected', 'error');
+
+            if (state === 'connected') {
+                btn.classList.add('connected');
+                if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+            } else if (state === 'error') {
+                btn.classList.add('error');
+                if (errBox && errMsg) {
+                    errBox.style.display = 'block';
+                    errBox.textContent = 'त्रुटि विवरण: ' + errMsg;
+                }
+            }
+        }
+
+        async function pushDataToFirebase() {
+            if (!fbConfig || !fbConfig.url) return;
+            updateCloudStatusUI('connected', '🔄 क्लाउड पर सेव हो रहा है...');
+            try {
+                const res = await fetch(getFirebaseEndpoint(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData)
+                });
+                if (res.ok) {
+                    updateCloudStatusUI('connected', '🟢 लाइव सिंक चालू');
+                } else {
+                    const txt = await res.text();
+                    updateCloudStatusUI('error', '⚠️ सिंक त्रुटि (क्लिक करें)', `HTTP ${res.status}: ${txt}`);
+                }
+            } catch (err) {
+                updateCloudStatusUI('error', '⚠️ ऑफलाइन / नेटवर्क त्रुटि', err.message);
+            }
+        }
+
+        async function pullDataFromFirebase(isManual = false) {
+            if (isSyncing || !fbConfig || !fbConfig.url) return;
+            isSyncing = true;
+            try {
+                // Cache-busting timestamp ताकि ब्राउज़र पुराना डेटा न दिखाए
+                const urlWithNoCache = `${getFirebaseEndpoint()}?t=${Date.now()}`;
+                const res = await fetch(urlWithNoCache, { cache: 'no-store' });
+
+                if (!res.ok) {
+                    const txt = await res.text();
+                    updateCloudStatusUI('error', '⚠️ सिंक त्रुटि (क्लिक करें)', `HTTP ${res.status}: ${txt}`);
+                    isSyncing = false;
+                    return;
+                }
+
+                const remote = await res.json();
+                updateCloudStatusUI('connected', '🟢 लाइव सिंक चालू');
+
+                if (remote && typeof remote === 'object') {
+                    const remoteUpdated = Number(remote.updatedAt || 0);
+                    if (remoteUpdated > appData.updatedAt) {
+                        appData.entries = Array.isArray(remote.entries) ? remote.entries : [];
+                        appData.payees = Array.isArray(remote.payees) && remote.payees.length ? remote.payees : appData.payees;
+                        appData.heads = Array.isArray(remote.heads) && remote.heads.length ? remote.heads : appData.heads;
+                        appData.updatedAt = remoteUpdated;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                        refreshDropdowns();
+                        renderMasters();
+                        renderTable();
+                    } else if (appData.updatedAt > remoteUpdated && appData.entries.length > 0) {
+                        await pushDataToFirebase();
+                    }
+                } else if (remote === null && appData.entries.length > 0) {
+                    // पहली बार क्लाउड पर लोकल डेटा भेजें
+                    await pushDataToFirebase();
+                }
+
+                if (isManual) {
+                    alert('क्लाउड से डेटा सफलतापूर्वक सिंक हो गया है!');
+                }
+            } catch (err) {
+                updateCloudStatusUI('error', '⚠️ कनेक्शन त्रुटि (क्लिक करें)', err.message);
+            } finally {
+                isSyncing = false;
+            }
+        }
+
+        function startAutoPollingSync() {
+            if (syncInterval) clearInterval(syncInterval);
+            pullDataFromFirebase(false);
+            // हर 3 सेकंड में बैकग्राउंड सिंक
+            syncInterval = setInterval(() => {
+                pullDataFromFirebase(false);
+            }, 3000);
+        }
+
+        function forcePullNow() {
+            pullDataFromFirebase(true);
+        }
+
+        function openFirebaseModal() {
+            document.getElementById('fbDatabaseUrl').value = fbConfig.url || DEFAULT_FB_CONFIG.url;
+            document.getElementById('fbRoomPath').value = fbConfig.path || DEFAULT_FB_CONFIG.path;
+            document.getElementById('firebaseModal').classList.add('open');
+        }
+
+        function closeFirebaseModal() {
+            document.getElementById('firebaseModal').classList.remove('open');
+        }
+
+        function saveFirebaseConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('fbDatabaseUrl').value.trim();
+            const path = document.getElementById('fbRoomPath').value.trim() || 'pamgarh_cheque_register';
+            fbConfig = { url, path };
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(fbConfig));
+            closeFirebaseModal();
+            startAutoPollingSync();
+        }
+
+        /* ================= UI & REGISTER LOGIC ================= */
+        function formatCurrency(num) {
+            return '₹ ' + Number(num || 0).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatDateDisplay(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        function switchTab(tab) {
+            document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+            document.getElementById('tabPayee').classList.toggle('active', tab === 'payee');
+            document.getElementById('tabHead').classList.toggle('active', tab === 'head');
+
+            document.getElementById('viewRegister').classList.toggle('hidden', tab !== 'register');
+            document.getElementById('viewPayee').classList.toggle('hidden', tab !== 'payee');
+            document.getElementById('viewHead').classList.toggle('hidden', tab !== 'head');
+        }
+
+        function refreshDropdowns() {
+            const filterHead = document.getElementById('filterHead');
+            const entryHead = document.getElementById('entryHead');
+            const entryPayee = document.getElementById('entryPayee');
+
+            const currentFilterHead = filterHead.value;
+            filterHead.innerHTML = '<option value="">सभी मद (All Heads)</option>';
+            entryHead.innerHTML = '<option value="">-- मद चुनें --</option>';
+            appData.heads.forEach(h => {
+                filterHead.innerHTML += `<option value="${h}">${h}</option>`;
+                entryHead.innerHTML += `<option value="${h}">${h}</option>`;
+            });
+            filterHead.value = currentFilterHead;
+
+            entryPayee.innerHTML = '<option value="">-- भुगतान प्राप्तकर्ता चुनें --</option>';
+            appData.payees.forEach(p => {
+                entryPayee.innerHTML += `<option value="${p}">${p}</option>`;
+            });
+        }
+
+        function updateStats() {
+            let totalCount = appData.entries.length;
+            let totalAmt = 0;
+            let clearedAmt = 0;
+            let pendingCount = 0;
+            let pendingAmt = 0;
+
+            appData.entries.forEach(item => {
+                const amt = parseFloat(item.amount) || 0;
+                if (item.status !== 'Cancelled') {
+                    totalAmt += amt;
+                }
+                if (item.status === 'Cleared') {
+                    clearedAmt += amt;
+                } else if (item.status === 'Pending') {
+                    pendingCount++;
+                    pendingAmt += amt;
+                }
+            });
+
+            document.getElementById('statTotalCount').textContent = totalCount;
+            document.getElementById('statTotalAmount').textContent = formatCurrency(totalAmt);
+            document.getElementById('statClearedAmount').textContent = formatCurrency(clearedAmt);
+            document.getElementById('statPendingInfo').textContent = `${pendingCount} (${formatCurrency(pendingAmt)})`;
+        }
+
+        function renderTable() {
+            updateStats();
+            const fromDate = document.getElementById('filterFrom').value;
+            const toDate = document.getElementById('filterTo').value;
+            const headFilter = document.getElementById('filterHead').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            const search = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+            const tbody = document.getElementById('registerTableBody');
+            let filteredSum = 0;
+            let rowsHtml = '';
+            let srNo = 0;
+
+            appData.entries.forEach((item, originalIndex) => {
+                if (fromDate && item.date < fromDate) return;
+                if (toDate && item.date > toDate) return;
+                if (headFilter && item.head !== headFilter) return;
+                if (statusFilter && item.status !== statusFilter) return;
+                if (search) {
+                    const blob = `${item.chequeNo} ${item.payee} ${item.voucher} ${item.desc} ${item.head}`.toLowerCase();
+                    if (!blob.includes(search)) return;
+                }
+
+                srNo++;
+                const amt = parseFloat(item.amount) || 0;
+                if (item.status !== 'Cancelled') {
+                    filteredSum += amt;
+                }
+
+                let badgeClass = 'status-pending';
+                if (item.status === 'Cleared') badgeClass = 'status-cleared';
+                if (item.status === 'Cancelled') badgeClass = 'status-cancelled';
+
+                rowsHtml += `
+                    <tr>
+                        <td>${srNo}</td>
+                        <td>${formatDateDisplay(item.date)}</td>
+                        <td>${item.voucher}</td>
+                        <td>${item.head}</td>
+                        <td><strong>${item.payee}</strong></td>
+                        <td>${item.desc}</td>
+                        <td style="text-align:right; font-weight:600;">${formatCurrency(amt)}</td>
+                        <td>${item.chequeNo}</td>
+                        <td><span class="status-badge ${badgeClass}">${item.status}</span></td>
+                        <td>${item.remark || '-'}</td>
+                        <td class="no-print" style="white-space:nowrap;">
+                            <button class="btn-edit" onclick="editEntry(${originalIndex})">संपादित</button>
+                            <button class="btn-del" onclick="deleteEntry(${originalIndex})">हटाएं</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (srNo === 0) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="11">कोई रिकॉर्ड नहीं मिला</td></tr>';
+            } else {
+                tbody.innerHTML = rowsHtml;
+            }
+            document.getElementById('filteredTotal').textContent = formatCurrency(filteredSum);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterFrom').value = '';
+            document.getElementById('filterTo').value = '';
+            document.getElementById('filterHead').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterSearch').value = '';
+            renderTable();
+        }
+
+        function openEntryModal() {
+            refreshDropdowns();
+            document.getElementById('editIndex').value = '-1';
+            document.getElementById('modalTitle').textContent = 'नई चेक एंट्री जोड़ें';
+            document.getElementById('entryForm').reset();
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('entryModal').classList.add('open');
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entryModal').classList.remove('open');
+        }
+
+        function editEntry(index) {
+            refreshDropdowns();
+            const item = appData.entries[index];
+            if (!item) return;
+            document.getElementById('editIndex').value = index;
+            document.getElementById('modalTitle').textContent = 'चेक एंट्री संपादित करें';
+            document.getElementById('entryDate').value = item.date;
+            document.getElementById('entryVoucher').value = item.voucher;
+            document.getElementById('entryHead').value = item.head;
+            document.getElementById('entryPayee').value = item.payee;
+            document.getElementById('entryDesc').value = item.desc;
+            document.getElementById('entryAmount').value = item.amount;
+            document.getElementById('entryChequeNo').value = item.chequeNo;
+            document.getElementById('entryStatus').value = item.status;
+            document.getElementById('entryRemark').value = item.remark || '';
+            document.getElementById('entryModal').classList.add('open');
+        }
+
+        function saveEntry(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('editIndex').value, 10);
+            const record = {
+                date: document.getElementById('entryDate').value,
+                voucher: document.getElementById('entryVoucher').value.trim(),
+                head: document.getElementById('entryHead').value,
+                payee: document.getElementById('entryPayee').value,
+                desc: document.getElementById('entryDesc').value.trim(),
+                amount: parseFloat(document.getElementById('entryAmount').value) || 0,
+                chequeNo: document.getElementById('entryChequeNo').value.trim(),
+                status: document.getElementById('entryStatus').value,
+                remark: document.getElementById('entryRemark').value.trim()
+            };
+
+            if (idx >= 0) {
+                appData.entries[idx] = record;
+            } else {
+                appData.entries.unshift(record);
+            }
+            saveData(true);
+            closeEntryModal();
+            renderTable();
+        }
+
+        function deleteEntry(index) {
+            if (confirm('क्या आप वाकई इस रिकॉर्ड को हटाना चाहते हैं?')) {
+                appData.entries.splice(index, 1);
+                saveData(true);
+                renderTable();
+            }
+        }
+
+        /* Masters Management */
+        function renderMasters() {
+            const payeeList = document.getElementById('payeeList');
+            payeeList.innerHTML = appData.payees.map((p, i) => `
+                <li>
+                    <span>${i + 1}. ${p}</span>
+                    <button class="btn-del" onclick="deleteMaster('payee', ${i})">हटाएं</button>
+                </li>
+            `).join('');
+
+            const headList = document.getElementById('headList');
+            headList.innerHTML = appData.heads.map((h, i) => `
+                <li>
+                    <span>${i + 1}. ${h}</span>
+                    <button class="btn-del" onclick="deleteMaster('head', ${i})">हटाएं</button>
+                </li>
+            `).join('');
+        }
+
+        function addMaster(type) {
+            const input = document.getElementById(type === 'payee' ? 'newPayeeInput' : 'newHeadInput');
+            const val = input.value.trim();
+            if (!val) return;
+            if (type === 'payee') {
+                if (!appData.payees.includes(val)) appData.payees.push(val);
+            } else {
+                if (!appData.heads.includes(val)) appData.heads.push(val);
+            }
+            input.value = '';
+            saveData(true);
+            refreshDropdowns();
+            renderMasters();
+        }
+
+        function deleteMaster(type, index) {
+            if (!confirm('क्या आप इसे सूची से हटाना चाहते हैं?')) return;
+            if (type === 'payee') {
+                appData.payees.splice(index, 1);
+            } else {
+                appData.heads.splice(index, 1);
+            }
+            saveData(true);
+            refreshDropdowns();
+            renderMasters();
+        }
+
+        /* Export & Backup */
+        function exportCSV() {
+            if (appData.entries.length === 0) {
+                alert('निर्यात करने के लिए कोई डेटा उपलब्ध नहीं है।');
+                return;
+            }
+            const headers = ['क्र.', 'दिनांक', 'वाउचर क्र.', 'मद का नाम', 'भुगतान जिसे दिया गया', 'भुगतान का विवरण', 'वाउचर रकम', 'चेक क्रमांक', 'स्टेटस', 'रिमार्क'];
+            const rows = appData.entries.map((item, idx) => [
+                idx + 1,
+                formatDateDisplay(item.date),
+                `"${item.voucher}"`,
+                `"${item.head}"`,
+                `"${item.payee}"`,
+                `"${item.desc}"`,
+                item.amount,
+                `"${item.chequeNo}"`,
+                item.status,
+                `"${item.remark || ''}"`
+            ]);
+            const csvContent = '﻿' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Pamgarh_Cheque_Register.csv';
+            link.click();
+        }
+
+        function backupJSON() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Pamgarh_Cheque_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+        }
+
+        function restoreJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data && Array.isArray(data.entries)) {
+                        appData = data;
+                        saveData(true);
+                        refreshDropdowns();
+                        renderMasters();
+                        renderTable();
+                        alert('डेटा सफलतापूर्वक रिस्टोर और सिंक हो गया है!');
+                    } else {
+                        alert('अमान्य बैकअप फ़ाइल।');
+                    }
+                } catch (err) {
+                    alert('फ़ाइल पढ़ने में त्रुटि हुई।');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        window.onload = loadData;
+    </script>
 </body>
 </html>
